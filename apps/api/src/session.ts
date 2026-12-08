@@ -141,6 +141,16 @@ export class Sessions {
       allowGuests = guests === undefined ? true : guests
     if (typeof allowGuests !== 'boolean' || (!classId && !allowGuests))
       throw new BadRequestException('INVALID_JOIN_POLICY')
+    let targetRid: string | null
+    if (revision === undefined || revision === null) targetRid = null
+    else if (
+      typeof revision === 'string' &&
+      revision.trim() &&
+      revision.length <= 120 &&
+      !revision.includes('\0')
+    )
+      targetRid = revision
+    else throw new BadRequestException('INVALID_REVISION')
     return this.db.transaction(async (c) => {
       const owner = await this.identity.teacher(req, c)
       await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [owner + ':' + key])
@@ -153,7 +163,7 @@ export class Sessions {
           prior.rows[0].presentation_id !== id ||
           prior.rows[0].class_id !== classId ||
           prior.rows[0].allow_guests !== allowGuests ||
-          (revision !== undefined && prior.rows[0].rid !== revision)
+          (targetRid !== null && prior.rows[0].rid !== targetRid)
         )
           throw new ConflictException('IDEMPOTENCY_CONFLICT')
         return { sid: prior.rows[0].sid as string }
@@ -162,7 +172,7 @@ export class Sessions {
         `SELECT r.rid,l.slide_id FROM presentations p JOIN deck_revisions r USING(presentation_id)
         JOIN slides l USING(rid) WHERE p.owner_id=$1 AND p.presentation_id=$2 AND r.status='Sealed'
         AND ($3::text IS NULL OR r.rid=$3) ORDER BY r.version_no DESC,l.position LIMIT 1 FOR SHARE OF p`,
-        [owner, id, revision ?? null]
+        [owner, id, targetRid]
       )
       if (!rows.length) {
         const unreviewed = await c.query<{ slide_id: string }>(
@@ -170,7 +180,7 @@ export class Sessions {
            JOIN ai_slide_reviews a USING(rid)
            WHERE p.owner_id=$1 AND p.presentation_id=$2 AND r.status='Working' AND a.approved_digest=''
            AND ($3::text IS NULL OR r.rid=$3) ORDER BY a.slide_id`,
-          [owner, id, revision ?? null]
+          [owner, id, targetRid]
         )
         if (unreviewed.rowCount) {
           throw new ConflictException({
@@ -324,19 +334,20 @@ export class Sessions {
     }, true)
   }
   private async readable(c: PoolClient, req: IncomingMessage, sid: string, id: string, role: Role) {
+    const cleanId = slideId(id)
     const s = await this.authorized(c, req, sid, role)
-    if (role === 'projector' && id !== s.current_slide_id) throw new NotFoundException()
+    if (role === 'projector' && cleanId !== s.current_slide_id) throw new NotFoundException()
     if (
       role === 'guest' &&
       !(
         await c.query('SELECT 1 FROM session_published_slides WHERE sid=$1 AND slide_id=$2', [
           sid,
-          id,
+          cleanId,
         ])
       ).rowCount
     )
       throw new NotFoundException()
-    return slide(c, s.rid, slideId(id))
+    return slide(c, s.rid, cleanId)
   }
   async readSlide(req: IncomingMessage, sid: string, id: string, role: Role) {
     return this.db.transaction((c) => this.readable(c, req, sid, id, role), true)
@@ -354,17 +365,18 @@ export class Sessions {
     })
   }
   async readMedia(req: IncomingMessage, sid: string, id: string, role: Role, asset: string) {
+    const assetUuid = uuid(asset).toLowerCase()
     return this.db.transaction(async (c) => {
       const s = await this.readable(c, req, sid, id, role)
       if (
         s.schemaVersion !== 3 ||
-        !s.visual.objects.some((o) => o.type === 'image' && o.asset === asset)
+        !s.visual.objects.some((o) => o.type === 'image' && o.asset.toLowerCase() === assetUuid)
       )
         throw new NotFoundException()
       const { rows } = await c.query(
         `SELECT m.bytes,m.mime FROM presentation_media m JOIN deck_revisions r USING(presentation_id) JOIN presentation_sessions ps USING(rid) WHERE ps.sid=$1 AND m.asset_id=$2
          UNION ALL SELECT m.bytes,m.mime FROM historical_slide_media m JOIN historical_revision_media USING(asset_id) JOIN presentation_sessions USING(rid) WHERE sid=$1 AND asset_id=$2`,
-        [sid, uuid(asset)]
+        [sid, assetUuid]
       )
       if (!rows.length) throw new NotFoundException()
       return rows[0]
