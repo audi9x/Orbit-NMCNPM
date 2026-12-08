@@ -29,8 +29,15 @@ export function access(req: IncomingMessage, surface: 'teacher' | 'class', write
     throw new ForbiddenException('WRONG_ORIGIN')
 }
 export function cookie(req: IncomingMessage, key: string): string {
-  const items = (req.headers.cookie || '').split(';').map((s) => s.trim())
-  return items.find((x) => x.startsWith(key + '='))?.slice(key.length + 1) || ''
+  const prefix = key + '='
+  for (const part of (req.headers.cookie || '').split(';')) {
+    const item = part.trim()
+    if (item.startsWith(prefix)) {
+      const value = item.slice(prefix.length)
+      if (value) return value
+    }
+  }
+  return ''
 }
 export const token = () => randomBytes(32).toString('base64url')
 export const hash = (value: string) => createHash('sha256').update(value).digest('hex')

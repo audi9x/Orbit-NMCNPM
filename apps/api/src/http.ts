@@ -112,7 +112,8 @@ export class ClassroomHttp {
     @Res({ passthrough: true }) res: Response
   ) {
     access(req, 'teacher', true)
-    await this.identity.revoke(hash(cookie(req, 'presenter')))
+    const raw = cookie(req, 'presenter')
+    if (raw) await this.identity.revoke(hash(raw))
     res.clearCookie('presenter', {
       httpOnly: true,
       sameSite: 'strict',

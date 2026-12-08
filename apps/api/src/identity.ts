@@ -66,7 +66,9 @@ export class Identity {
   }
   private async teacherSession(req: IncomingMessage, c: Pick<PoolClient, 'query'> = this.db.pool) {
     access(req, 'teacher')
-    const tokenHash = hash(cookie(req, 'presenter'))
+    const raw = cookie(req, 'presenter')
+    if (!raw) throw new UnauthorizedException('LOGIN_REQUIRED')
+    const tokenHash = hash(raw)
     const { rows } = await c.query(
       'SELECT user_id,expires_at FROM auth_sessions WHERE token_hash=$1 AND expires_at>now()',
       [tokenHash]
@@ -188,7 +190,8 @@ export class Identity {
     })
   }
   async exchange(ticket: unknown) {
-    if (typeof ticket !== 'string' || ticket.length > 100) throw new BadRequestException()
+    if (typeof ticket !== 'string' || !ticket.trim() || ticket.length > 100)
+      throw new BadRequestException()
     const raw = token()
     const { rows } = await this.db.pool.query(
       `UPDATE projector_grants g SET token_hash=$2,redeemed_at=now()
@@ -205,7 +208,7 @@ export class Identity {
     sid: string,
     role: Role,
     owner: string,
-    screenToken?: string
+    screenToken?: unknown
   ): Promise<Viewer> {
     if (role === 'presenter') {
       const session = await this.teacherSession(req, c)
@@ -227,9 +230,16 @@ export class Identity {
       )
       if (rows.length) return { role, key: rows[0].key, expiresAt: null }
     } else if (role === 'projector') {
+      const rawToken =
+        typeof screenToken === 'string'
+          ? screenToken
+          : screenToken === undefined
+            ? bearer(req)
+            : ''
+      if (!/^[A-Za-z0-9_-]{43}$/.test(rawToken)) throw new UnauthorizedException()
       const { rows } = await c.query(
         'SELECT grant_id AS key,expires_at FROM projector_grants WHERE sid=$1 AND token_hash=$2 AND expires_at>now()',
-        [sid, hash(screenToken || bearer(req))]
+        [sid, hash(rawToken)]
       )
       if (rows.length)
         return { role, key: rows[0].key, expiresAt: (rows[0].expires_at as Date).getTime() }
