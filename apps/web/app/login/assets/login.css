@@ -1,0 +1,311 @@
+/* Audi login palette, glass, star fields and flight. All controls are local to Login. */
+.audi-login {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  /* Keep the title clear of the upper aircraft when centering the group would overlap it. */
+  grid-template-rows: minmax(var(--login-flight-clearance, 0px), 1fr) auto minmax(var(--login-writing-room, 32px), 1fr);
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
+  min-height: min-content;
+  --login-bottom-space: max(24px, env(safe-area-inset-bottom));
+  padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    var(--login-bottom-space) max(16px, env(safe-area-inset-left));
+  overflow: clip;
+  color-scheme: dark;
+  color: #eef2ff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height: 1.45;
+  background:
+    radial-gradient(ellipse at 23% 16%, #273d6c99, transparent 48%),
+    radial-gradient(ellipse at 82% 80%, #48377288, transparent 48%),
+    linear-gradient(140deg, #0b152b, #141b36 47%, #24203e);
+}
+.audi-login::before, .audi-login::after, .login-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.audi-login::before {
+  content: '';
+  inset: -15%;
+  background: radial-gradient(ellipse at 28% 58%, #5894d122, transparent 33%),
+    radial-gradient(ellipse at 65% 42%, #9a75da1a, transparent 31%);
+  filter: blur(40px);
+}
+.audi-login::after {
+  content: '';
+  opacity: .26;
+  background-image:
+    radial-gradient(circle at 17% 31%, #c2daff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 78% 23%, #c2daff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 69% 72%, #d4c4ff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 26% 81%, #c2daff 0 1px, transparent 1.5px);
+  background-size: 430px 380px, 670px 470px, 520px 620px, 720px 560px;
+}
+.login-stack {
+  grid-row: 2;
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: clamp(18px, 2.55vh, 24px);
+}
+.login-heading {
+  display: grid;
+  justify-items: center;
+  padding-bottom: 24px;
+  text-align: center;
+}
+.audi-login .login-title {
+  margin: 0;
+  color: #edf1ff;
+  font: inherit;
+  text-align: center;
+}
+.login-kicker {
+  display: block;
+  margin: 0 0 7px;
+  color: #c1cbea;
+  font-size: 19px;
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: .22em;
+  text-indent: .22em;
+}
+.login-subject {
+  display: block;
+  font-size: clamp(22px, 2.35vw, 34px);
+  line-height: 1.3;
+  font-weight: 550;
+  letter-spacing: .006em;
+  text-wrap: balance;
+}
+.login-subject > span { display: inline-block; }
+.login-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.audi-login .login-glass {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(100%, 394px);
+  min-width: 0;
+  margin: 0;
+  gap: 18px;
+  padding: 32px 33px;
+  border-radius: 24px;
+  border: 1px solid #d5e1ff26;
+  background: linear-gradient(145deg, #d3dcff13, #c9c4ef0c);
+  box-shadow: 0 25px 80px #02051445, inset 0 1px 0 #ffffff0c;
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+.login-field { display: grid; gap: 8px; min-width: 0; }
+.login-field > label {
+  display: block;
+  color: #dbe0ef;
+  font: 450 13px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.audi-login input, .login-password {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #d1dafa32;
+  border-radius: 10px;
+  background: #111a333d;
+  color: #f1f3ff;
+  box-shadow: inset 0 1px 4px #080d2114;
+  transition: border-color .18s, background .18s;
+}
+.audi-login input {
+  min-height: 46px;
+  padding: 10px 13px;
+  font: inherit;
+  font-size: 16px;
+  caret-color: #d9ceff;
+  scroll-margin-block: 18px;
+}
+.audi-login input:-webkit-autofill {
+  -webkit-text-fill-color: #edf0ff;
+  -webkit-box-shadow: 0 0 0 60px #202c48 inset;
+}
+.login-password { display: flex; align-items: center; }
+.login-password input {
+  flex: 1;
+  width: 0;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.audi-login .login-field > input:focus, .login-password:focus-within {
+  outline: 2px solid #81b9ff;
+  outline-offset: 2px;
+}
+.audi-login .login-password input:focus { outline: none; }
+.audi-login .login-eye {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 0;
+  border-radius: 8px;
+  padding: 0;
+  color: #b8c4de;
+  background: transparent;
+  cursor: pointer;
+}
+.login-eye span, .login-arrow {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  mask: var(--login-icon) center / contain no-repeat;
+}
+.login-eye span {
+  --login-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+}
+.login-eye[aria-pressed='true'] span {
+  --login-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 3 18 18M10 5.2a12 12 0 0 1 2-.2c6.3 0 10 7 10 7a19 19 0 0 1-3.2 4.1m-3.1 2.1c-1.1.5-2.4.8-3.7.8C5.7 19 2 12 2 12a19 19 0 0 1 4.1-4.7'/%3E%3C/svg%3E");
+}
+.login-arrow {
+  --login-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15m-6-6 6 6-6 6'/%3E%3C/svg%3E");
+}
+.audi-login .login-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  margin: 6px 0 0;
+  border: 1px solid #e4dcff52;
+  border-radius: 11px;
+  background: linear-gradient(110deg, #b8b7ec24, #b6a7ea39);
+  color: #f9f7ff;
+  font: 550 14px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  box-shadow: inset 0 1px 0 #ffffff17, 0 4px 16px #070c1c1c;
+  cursor: pointer;
+  transition: background .18s, border-color .18s;
+}
+.audi-login .login-submit:hover:not(:disabled) { background: #b6a7ea49; border-color: #e7deff7d; filter: none; }
+.audi-login .login-eye:hover { background: #b8b7ec14; color: #fff; }
+.audi-login button:focus-visible { outline: 2px solid #c3b6ff; outline-offset: 3px; }
+.audi-login .login-submit:disabled { cursor: wait; opacity: .7; }
+.login-spinner {
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid #ffffff52;
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: login-spin .8s linear infinite;
+}
+@keyframes login-spin { to { transform: rotate(1turn); } }
+.audi-login .login-error {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #d9a7ba36;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  color: #ffced5;
+  background: #a94c6626;
+}
+.login-sky { overflow: hidden; }
+.login-scenery { display: contents; }
+/* The lower grid row starts at the card's bottom, including when an error increases its height. */
+.audi-login .audi-skywriting-layer {
+  grid-area: 3 / 1;
+  position: relative;
+  inset: auto;
+  place-self: stretch;
+  margin-inline: calc(0px - max(16px, env(safe-area-inset-left))) calc(0px - max(16px, env(safe-area-inset-right)));
+  margin-bottom: calc(0px - var(--login-bottom-space));
+}
+.audi-login .audi-skywriting {
+  --writing-height: clamp(78px, calc((100dvh - 520px) * .55), 180px);
+  --writing-inset: clamp(24px, 4vh, 36px);
+  /* Keep Audi's bottom inset wherever it fits, otherwise clear the card's lower edge. */
+  bottom: min(var(--writing-inset), calc(100% - var(--writing-height) * .72 - 6px));
+}
+@media (max-height: 540px) {
+  .audi-login .audi-skywriting { --writing-height: 64px; --writing-inset: 0px; }
+}
+.audi-login-flight {
+  position: absolute; top: 27%; left: 0; width: 0; height: 42px; opacity: .88;
+  animation: audi-login-flight-pass 22s linear -11.5s infinite;
+}
+.audi-login-plane {
+  position: absolute; top: 0; left: 0; width: 37px; height: 32px;
+  filter: drop-shadow(0 0 6px #e0f3ff8f); transform: rotate(-3deg);
+}
+.audi-login-trail { position: absolute; right: 9px; height: 1px; width: clamp(190px, 36vw, 540px); transform-origin: right center; }
+.audi-login-trail.one {
+  top: 15px; transform: rotate(-.8deg);
+  background: linear-gradient(90deg, transparent, #c3e0ff0a 12%, #cde4ff4d 62%, #f2f9ffc2);
+  box-shadow: 0 0 10px 1px #b9d9ff4a;
+}
+.audi-login-trail.two {
+  top: 19px; transform: rotate(.2deg);
+  background: linear-gradient(90deg, transparent, #c5dfff08 14%, #dee0fe33 63%, #f6f6ff8a);
+  box-shadow: 0 0 13px 2px #b9c3fa38;
+}
+.audi-login-flight-aura {
+  position: absolute; top: -20px; left: -65px; width: 128px; height: 72px;
+  background: radial-gradient(ellipse, #d9ecff21, transparent 74%); filter: blur(7px);
+}
+@keyframes audi-login-flight-pass {
+  from { transform: translate3d(-29vw, 4.5vh, 0); }
+  to { transform: translate3d(131vw, -9.5vh, 0); }
+}
+@media (min-width: 721px) and (min-height: 680px) {
+  .audi-login { --login-flight-clearance: calc(25dvh + 18px); }
+}
+@media (max-width: 720px) and (min-height: 611px) {
+  .audi-login { --login-flight-clearance: calc(21dvh + 10px); }
+}
+@media (min-height: 461px) and (max-height: 610px) {
+  .audi-login { --login-flight-clearance: calc(10dvh + 15px); }
+}
+@media (max-width: 720px) {
+  .audi-login-flight { top: 23%; animation-duration: 25s; animation-delay: -12.2s; opacity: .74; }
+  .audi-login-plane { width: 26px; height: 25px; }
+  .audi-login-trail { width: clamp(160px, 50vw, 260px); right: 7px; }
+  .audi-login-trail.one { top: 12px; }
+  .audi-login-trail.two { top: 16px; }
+}
+@media (max-width: 540px) {
+  .audi-login .login-glass { width: min(100%, 358px); padding: 25px 23px; border-radius: 20px; }
+  .login-stack { gap: 19px; }
+  .login-subject { font-size: clamp(21px, 5.7vw, 26px); }
+  .login-subject > span { display: block; }
+  .login-kicker { font-size: 18px; margin-bottom: 6px; }
+}
+@media (max-height: 610px) {
+  .login-stack { gap: 17px; }
+  .audi-login-flight { top: 12%; }
+}
+@media (max-height: 460px) {
+  .audi-login { padding-block: 16px; --login-bottom-space: 16px; }
+  .audi-login .login-glass { padding-block: 17px; gap: 12px; }
+  .login-kicker { margin-bottom: 4px; }
+  .login-heading { padding-bottom: 21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .audi-login { --login-writing-room: 0px; }
+  .audi-login-flight { display: none; }
+  .login-spinner { animation: none; }
+  .audi-login input, .login-password, .audi-login .login-submit { transition: none; }
+}

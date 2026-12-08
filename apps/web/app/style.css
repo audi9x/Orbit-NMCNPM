@@ -1,0 +1,390 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: light;
+  --ink: #182623;
+  --green: #135844;
+  --tint: #e5efe6;
+  --line: #dbe3dc;
+  font-family: Inter, 'Segoe UI', Arial, sans-serif;
+  color: var(--ink);
+  background: #f6f8f5;
+}
+body {
+  margin: 0;
+}
+header:where(:not(.uf, .uf *, .audi-login, .audi-login *)) {
+  height: 68px;
+  background: #132a24;
+  color: #fafbf7;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 clamp(18px, 4vw, 68px);
+}
+.brand {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand i {
+  font-size: 28px;
+  color: #b4dc82;
+  font-style: normal;
+}
+.role {
+  border-left: 1px solid #587066;
+  padding-left: 20px;
+  color: #ccdad3;
+  font-size: 14px;
+}
+.actions {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin-left: auto;
+}
+.live {
+  font-size: 13px;
+}
+.live:before {
+  content: '●';
+  color: #a2cc7f;
+  margin-right: 7px;
+}
+:is(h1, h2, h3, p):where(:not(.uf, .uf *, .audi-login, .audi-login *)) {
+  margin-top: 0;
+}
+h1:where(:not(.uf, .uf *, .audi-login, .audi-login *)) {
+  font-size: clamp(27px, 4vw, 49px);
+  letter-spacing: -0.045em;
+  margin-bottom: 24px;
+}
+h2:where(:not(.uf, .uf *, .audi-login, .audi-login *)) {
+  letter-spacing: -0.025em;
+}
+h3:where(:not(.uf, .uf *, .audi-login, .audi-login *)),
+.eyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+}
+.eyebrow {
+  color: var(--green);
+}
+:is(button, input, select):where(:not(.audi-login, .audi-login *)) {
+  font: inherit;
+}
+.primary:where(:not(.uf, .uf *, .audi-login, .audi-login *)),
+button:where(:not(.audi-login, .audi-login *)) {
+  cursor: pointer;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+  padding: 10px 15px;
+}
+button:where(:not(.audi-login, .audi-login *)):disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.primary:where(:not(.uf, .uf *, .audi-login, .audi-login *)) {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+button:where(:not(.audi-login, .audi-login *)):hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+:focus-visible:where(:not(.uf, .uf *, .audi-login, .audi-login *)) {
+  outline: 3px solid #a15c23;
+  outline-offset: 3px;
+}
+.entry,
+.library,
+.reading {
+  max-width: 1000px;
+  margin: clamp(40px, 8vh, 110px) auto;
+  padding: 0 24px;
+}
+.entry {
+  max-width: 560px;
+}
+.entry-body,
+.deck,
+.cards section,
+.guest-tools {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: clamp(20px, 3vw, 38px);
+}
+:is(form, label):where(:not(.audi-login, .audi-login *)) {
+  display: grid;
+  gap: 9px;
+}
+form:where(:not(.audi-login, .audi-login *)) {
+  gap: 22px;
+}
+label:where(:not(.audi-login, .audi-login *)) {
+  font-size: 14px;
+  font-weight: 600;
+}
+:is(input, select):where(:not(.audi-login, .audi-login *)) {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 11px;
+  background: #fff;
+  color: var(--ink);
+  width: 100%;
+}
+.error:where(:not(.uf, .uf *, .audi-login, .audi-login *)),
+[role='alert']:where(:not(.uf, .uf *, .audi-login, .audi-login *)) {
+  color: #9a3624;
+}
+.deck,
+.strip,
+.guest-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.deck h2,
+.deck p {
+  margin: 0 0 4px;
+}
+.studio {
+  max-width: 1700px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(180px, 230px) minmax(0, 1fr) minmax(158px, 210px);
+  gap: clamp(16px, 2.4vw, 38px);
+  padding: 34px clamp(16px, 3vw, 50px);
+}
+aside:where(:not(.uf, .uf *, .audi-login, .audi-login *)) h2 {
+  font-size: 16px;
+  margin: 8px 0 20px;
+}
+nav:where(:not(.uf, .uf *, .audi-login, .audi-login *)) {
+  display: grid;
+  gap: 5px;
+}
+nav:where(:not(.uf, .uf *, .audi-login, .audi-login *)) button {
+  display: flex;
+  text-align: left;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 14px;
+}
+nav:where(:not(.uf, .uf *, .audi-login, .audi-login *)) span {
+  color: #557066;
+  font-variant-numeric: tabular-nums;
+}
+nav:where(:not(.uf, .uf *, .audi-login, .audi-login *)) button[aria-current] {
+  background: var(--tint);
+  border-color: #bfd3c1;
+  color: var(--green);
+}
+.strip h1 {
+  font-size: 28px;
+  margin: 0;
+}
+.strip {
+  margin-bottom: 18px;
+}
+.strip > span {
+  font-size: 14px;
+  color: #455e53;
+  white-space: nowrap;
+}
+.slide {
+  background: #fff;
+  color: #152b26;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 250px;
+  aspect-ratio: 16/9;
+  padding: clamp(24px, 5vw, 90px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  position: relative;
+  overflow-wrap: anywhere;
+}
+.slide:before {
+  content: '';
+  width: 44px;
+  height: 5px;
+  background: #a5ca77;
+  margin-bottom: 24px;
+}
+.slide h2 {
+  font-size: clamp(26px, 3.6vw, 68px);
+  line-height: 1.14;
+  margin: 0 0 16px;
+}
+.slide p,
+.slide li {
+  font-size: clamp(17px, 1.7vw, 29px);
+  line-height: 1.55;
+}
+.slide p,
+.slide ul {
+  margin: 0;
+}
+.slide-title {
+  background: #173c32;
+  color: #fff;
+}
+.slide-title h2 {
+  font-size: clamp(40px, 6vw, 100px);
+}
+.cards {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 12px;
+  margin-top: 14px;
+}
+.cards section {
+  padding: 20px;
+}
+.cards h3,
+.cards p {
+  margin-bottom: 7px;
+}
+.invite {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 12px;
+}
+.invite h2 {
+  margin-bottom: 0;
+}
+.qr {
+  max-width: 100%;
+  height: auto;
+}
+.join-link {
+  color: var(--green);
+  font-weight: 600;
+}
+.invite button {
+  font-size: 13px;
+}
+.danger {
+  color: #943c30;
+}
+.project {
+  max-width: 1600px;
+  margin: auto;
+  padding: 3vw;
+  position: relative;
+}
+.project .slide {
+  width: 100%;
+  min-height: 50vh;
+}
+.project-qr {
+  position: absolute;
+  right: 4vw;
+  bottom: 4vw;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  padding: 8px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.project-qr .qr {
+  width: clamp(70px, 9vw, 136px);
+}
+.guest-tools {
+  margin-top: 16px;
+  padding: 16px;
+}
+.guest-tools label {
+  flex: 1;
+}
+.guest-tools button {
+  align-self: end;
+}
+@media (max-width: 950px) {
+  .studio {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+  .invite {
+    grid-column: 2;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .invite .qr {
+    width: 72px;
+  }
+  .project-qr {
+    position: static;
+    margin: 12px 0 0 auto;
+    width: max-content;
+  }
+}
+@media (max-width: 650px) {
+  header:where(:not(.uf, .uf *, .audi-login, .audi-login *)) {
+    gap: 10px;
+    padding: 0 12px;
+  }
+  .actions {
+    gap: 8px;
+  }
+  .role {
+    padding-left: 10px;
+  }
+  .actions .live {
+    display: none;
+  }
+  .studio {
+    display: flex;
+    flex-direction: column;
+    padding: 18px 12px;
+  }
+  .work {
+    order: -1;
+  }
+  nav:where(:not(.uf, .uf *, .audi-login, .audi-login *)) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .cards {
+    grid-template-columns: 1fr;
+  }
+  .slide {
+    aspect-ratio: auto;
+    min-height: 240px;
+  }
+  .reading {
+    padding: 0 14px;
+    margin-top: 24px;
+  }
+  .strip {
+    align-items: start;
+  }
+  .strip h1 {
+    font-size: 23px;
+  }
+  .guest-tools {
+    flex-wrap: wrap;
+  }
+  .role {
+    font-size: 12px;
+  }
+  .project-qr .qr {
+    width: 76px;
+  }
+}

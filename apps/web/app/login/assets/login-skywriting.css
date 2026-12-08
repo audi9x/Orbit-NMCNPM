@@ -1,0 +1,13 @@
+.audi-skywriting-layer {
+    position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+}
+.audi-skywriting {
+    position: absolute; bottom: clamp(24px, 4vh, 36px); left: 50%; transform: translateX(-50%);
+    width: min(620px, calc(100% - 36px)); height: clamp(78px, calc((100dvh - 520px) * .55), 180px);
+    overflow: hidden; pointer-events: none;
+}
+.audi-skywriting-smoke { filter: drop-shadow(0 0 2px #b5dfff66); }
+.audi-skywriting-plane { opacity: .85; filter: drop-shadow(0 0 2px #d8edff55); }
+/* Keep the flight below the unchanged Card on short landscape screens. */
+@media (max-height: 540px) { .audi-skywriting { bottom: 0; height: 64px; } }
+@media (prefers-reduced-motion: reduce) { .audi-skywriting-layer { display: none; } }

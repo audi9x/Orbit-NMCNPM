@@ -1,0 +1,427 @@
+import { test, expect } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
+import { mkdir, readFile } from 'node:fs/promises'
+const png = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=',
+  'base64'
+)
+const capture = '.local/authoring'
+async function login(page) {
+  await page.goto(process.env.TEACHER_ORIGIN)
+  await page.getByLabel('Email').fill(process.env.DEMO_EMAIL)
+  await page.getByLabel('Mật khẩu', { exact: true }).fill(process.env.DEMO_PASSWORD)
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Bài giảng của tôi' })).toBeVisible()
+}
+const button = (page, name) => page.getByRole('button', { name, exact: true })
+test('Thư viện mở hai Working mẫu; bản sao TicketBox và thiên văn giữ layout gốc', async ({
+  page,
+}) => {
+  test.setTimeout(90000)
+  page.setDefaultTimeout(20000)
+  await login(page)
+  for (const [id, title] of [
+    ['waves', 'Sóng và sự giao thoa'],
+    ['geometry', 'Hình học trong tự nhiên'],
+  ]) {
+    await page
+      .locator('.uf-deck')
+      .filter({ has: page.getByRole('heading', { name: title, exact: true }) })
+      .getByRole('button', { name: 'Chỉnh sửa' })
+      .click()
+    await expect(page).toHaveURL(new RegExp('deck=dev-051-' + id))
+    const canvas = page.locator('.canvas-wrap')
+    await expect(canvas.locator('h2')).toHaveText(title)
+    const body = canvas.locator('.sheet-object.paragraph'),
+      box = await body.boundingBox()
+    await body.dblclick()
+    await expect(canvas.getByRole('textbox')).toBeFocused()
+    await expect(page.getByRole('textbox', { name: 'Nội dung', exact: true })).toHaveValue(
+      await canvas.getByRole('textbox').inputValue()
+    )
+    await page.keyboard.press('Escape')
+    expect(Math.abs((await body.boundingBox()).x - box.x)).toBeLessThan(1)
+    await button(page, 'Thư viện').click()
+  }
+  for (const [id, ordinal, selector] of [
+    ['ticketbox', 3, 'ul li'],
+    ['dev-051-solar', 6, '.slide-text h2 em'],
+  ]) {
+    await page.goto(process.env.TEACHER_ORIGIN + '/editor/?deck=' + id)
+    await expect(page.getByRole('status')).toHaveText('Đã lưu bài giảng')
+    await page.locator('.thumb-item').nth(ordinal).click()
+    const native = page.locator('.canvas-wrap').locator(selector).first(),
+      initial = await native.innerText()
+    const field=native.locator('.editor-native').first()
+    await field.click()
+    await expect(field).toHaveClass(/selected-native/)
+    await expect(page.locator('.editor-hint')).toContainText('Vị trí và kiểu chữ do mẫu quy định')
+    const bounds=await field.boundingBox()
+    await field.dblclick()
+    const input = page.locator('.canvas-wrap textarea')
+    const fieldBox=await input.boundingBox()
+    expect(Math.abs(bounds.x-fieldBox.x)+Math.abs(bounds.y-fieldBox.y)).toBeLessThan(2)
+    await input.fill(initial + ' · kiểm')
+    await input.press('Escape')
+    if (id === 'ticketbox') {
+      await button(page, 'Văn bản').click()
+      await expect(page.getByLabel('Màu chữ')).toHaveValue('#ffffff')
+      await expect(page.locator('.canvas-wrap .is-selected')).toHaveCSS('color', 'rgb(255, 255, 255)')
+      await button(page, 'Hoàn tác').click()
+      await page.getByRole('button', { name: /Chuyển sang bố cục trực quan/ }).click()
+      await expect(page.locator('.canvas-wrap ul li')).toHaveCount(0)
+      await expect(page.locator('.canvas-wrap .sheet-object.paragraph').first()).toBeVisible()
+      await button(page, 'Hoàn tác').click()
+      await expect(page.locator('.canvas-wrap ul li').first()).toBeVisible()
+    }
+    await button(page, 'Lưu').click()
+    await expect(page.locator('.editor-title small')).toContainText('Đã lưu')
+    await page.reload()
+    await page.locator('.thumb-item').nth(ordinal).click()
+    await expect(page.locator('.canvas-wrap').locator(selector).first()).toContainText(
+      initial + ' · kiểm'
+    )
+    await button(page, 'Xem trước').click()
+    await expect(page.getByRole('dialog').locator(selector).first()).toContainText(
+      initial + ' · kiểm'
+    )
+    await page.keyboard.press('Escape')
+  }
+})
+test('Tên bài dài có dấu có thể đọc đầy đủ từ cả hai cách xem thư viện',async({page})=>{
+  await login(page)
+  const title='Trái Đất và Mặt Trời trong Hệ Mặt Trời · Bài thực hành quan sát, ghi chép và so sánh sự thay đổi của bóng nắng'
+  await button(page,'Tạo bài giảng').click()
+  await page.getByRole('dialog').getByLabel('Tên bài giảng').fill(title)
+  await button(page,'Tạo bài').click()
+  await expect(page.locator('.editor-header')).toBeVisible()
+  await button(page,'Thư viện').click()
+  const heading=page.locator('.deck-info h2').filter({hasText:title})
+  await expect(heading).toHaveAttribute('title',title)
+  const bounds=await heading.evaluate(e=>({height:e.clientHeight,line:parseFloat(getComputedStyle(e).lineHeight),width:e.scrollWidth-e.clientWidth}))
+  expect(bounds.width).toBeLessThanOrEqual(1)
+  expect(bounds.height).toBeLessThanOrEqual(bounds.line*2+1)
+  await page.getByRole('button',{name:'Chi tiết '+title}).click()
+  await expect(page.getByRole('dialog').getByRole('heading')).toHaveText(title)
+  await page.keyboard.press('Escape')
+  await button(page,'Dạng bảng').click()
+  await expect(page.getByRole('rowheader',{name:title}).locator('[title]')).toHaveAttribute('title',title)
+})
+test('Editor thật · nhập, lưu, ảnh, bố cục, revision và ba vai trò', async ({ browser }) => {
+  test.setTimeout(120000)
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } }),
+    audience = await browser.newContext({ viewport: { width: 390, height: 844 } })
+  const errors = []
+  for (const context of [ctx, audience])
+    context.on('page', (p) => p.on('pageerror', (e) => errors.push(e.message)))
+  try {
+    const p = await ctx.newPage()
+    p.setDefaultTimeout(20000)
+    await login(p)
+    const name = 'Quỹ đạo ' + randomUUID().slice(0, 8),
+      text = 'Dấu tiếng Việt\nQuan sát quỹ đạo',
+      note = 'Ghi chú chỉ giảng viên'
+    await button(p, 'Tạo bài giảng').click()
+    await p.getByRole('dialog').getByLabel('Tên bài giảng').fill(name)
+    await button(p, 'Tạo bài').click()
+    await expect(p.locator('.editor-header')).toBeVisible()
+    const editorUrl = p.url(),
+      canvas = p.locator('.canvas-wrap'),
+      obj = canvas.locator('.sheet-object.paragraph').first(),
+      inline = canvas.getByRole('textbox')
+    await obj.click()
+    await expect(obj).toHaveClass(/is-selected/)
+    const before = await obj.boundingBox()
+    await obj.dblclick()
+    await expect(inline).toBeFocused()
+    await p.keyboard.press('Control+a')
+    await p.keyboard.insertText('Dấu tiếng Việt')
+    await p.keyboard.press('Enter')
+    await p.keyboard.insertText('Quan sát quỹ đạox')
+    await p.keyboard.press('Backspace')
+    await p.keyboard.press('Home')
+    await p.keyboard.press('Delete')
+    await p.keyboard.insertText('Q')
+    await expect(inline).toHaveValue(text)
+    await expect(p.getByLabel('Nội dung', { exact: true })).toHaveValue(text)
+    const during = await obj.boundingBox()
+    expect(Math.abs(before.x - during.x) + Math.abs(before.y - during.y)).toBeLessThan(1)
+    await p.keyboard.press('Escape')
+    await expect(inline).toHaveCount(0)
+    await button(p, 'Hoàn tác').click()
+    await expect(obj).toHaveText('Nội dung mới')
+    await button(p, 'Làm lại').click()
+    await expect(obj).toContainText(text)
+    await obj.dblclick()
+    await inline.press('End')
+    const beforeComposition=await inline.evaluate(el=>{
+      el.dataset.composition=''
+      for(const name of ['compositionstart','compositionend'])
+        el.addEventListener(name,()=>{el.dataset.composition+=name+' '},{once:true})
+      return {text:el.value,start:el.selectionStart,end:el.selectionEnd}
+    })
+    const dev = await ctx.newCDPSession(p)
+    await dev.send('Input.imeSetComposition', { text: 'ở', selectionStart: 1, selectionEnd: 1 })
+    await expect(inline).toBeFocused()
+    await dev.send('Input.insertText', { text: 'ở' })
+    const committed=beforeComposition.text.slice(0,beforeComposition.start)+'ở'+beforeComposition.text.slice(beforeComposition.end)
+    await expect(inline).toHaveValue(committed)
+    await expect(inline).toHaveAttribute('data-composition','compositionstart compositionend ')
+    await expect(p.getByRole('textbox',{name:'Nội dung',exact:true})).toHaveValue(committed)
+    await dev.detach()
+    await p.getByLabel('Ghi chú giảng viên').click()
+    await expect(inline).toHaveCount(0)
+    await p.getByLabel('Nội dung', { exact: true }).fill(text)
+    await expect(obj).toContainText(text)
+    await p.getByLabel('Ghi chú giảng viên').fill(note)
+    await p.getByRole('combobox', { name: 'Font', exact: true }).selectOption('serif')
+    await p.getByRole('combobox', { name: 'Căn lề', exact: true }).selectOption('center')
+    await p.getByRole('spinbutton', { name: 'Cỡ chữ', exact: true }).fill('4.1')
+    await p.getByLabel('Màu chữ').fill('#faeedd')
+    await button(p, 'Nghiêng').click()
+    await expect(button(p, 'Nghiêng')).toHaveAttribute('aria-pressed', 'true')
+    await expect(obj.locator('.canvas-text')).toHaveCSS('font-style', 'italic')
+    await button(p, 'Nghiêng').click()
+    await expect(button(p, 'Nghiêng')).toHaveAttribute('aria-pressed', 'false')
+    await obj.click()
+    const floatBar = p.locator('.editor-work [role="toolbar"], .editor-work [class*="float"]').first()
+    await expect(floatBar).toBeVisible()
+    await floatBar.getByRole('button', { name: /Chữ đậm/ }).click()
+    await expect(obj).toHaveCSS('font-weight', '700')
+    await floatBar.getByRole('button', { name: /gạch đầu dòng|Danh sách/i }).click()
+    await expect(obj).toContainText('• Dấu tiếng Việt')
+    await floatBar.getByRole('button', { name: /gạch đầu dòng|Danh sách/i }).click()
+    await floatBar.getByRole('button', { name: /Chữ đậm/ }).click()
+    await obj.click()
+    const pos = await obj.boundingBox()
+    await p.mouse.move(pos.x + 30, pos.y + 15)
+    await p.mouse.down()
+    await p.mouse.move(pos.x + 55, pos.y + 29, { steps: 5 })
+    await p.mouse.up()
+    expect((await obj.boundingBox()).x).toBeGreaterThan(pos.x + 12)
+    await expect(inline).toHaveCount(0)
+    const handle = await obj.getByRole('button', { name: 'Thay đổi kích thước', exact: true }).boundingBox()
+    await p.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2)
+    await p.mouse.down()
+    await p.mouse.move(handle.x + handle.width / 2 + 20, handle.y + handle.height / 2 + 12, {
+      steps: 4,
+    })
+    await p.mouse.up()
+    const afterSe = await obj.boundingBox()
+    expect(afterSe.width).toBeGreaterThan(pos.width + 8)
+    const eastHandle = await obj.getByRole('button', { name: 'Kéo cạnh phải', exact: true }).boundingBox()
+    await p.mouse.move(eastHandle.x + eastHandle.width / 2, eastHandle.y + eastHandle.height / 2)
+    await p.mouse.down()
+    await p.mouse.move(eastHandle.x + eastHandle.width / 2 + 26, eastHandle.y + eastHandle.height / 2, {
+      steps: 4,
+    })
+    await p.mouse.up()
+    const afterEast = await obj.boundingBox()
+    expect(afterEast.width).toBeGreaterThan(afterSe.width + 10)
+    expect(Math.abs(afterEast.height - afterSe.height)).toBeLessThan(2)
+    await obj.focus()
+    const beforeNudgeX = Number(await p.getByRole('spinbutton', { name: 'X (%)', exact: true }).inputValue())
+    await p.keyboard.press('ArrowRight')
+    const afterNudgeX = Number(await p.getByRole('spinbutton', { name: 'X (%)', exact: true }).inputValue())
+    expect(afterNudgeX).toBeGreaterThan(beforeNudgeX + 0.5)
+    const objCountBeforeDup = await canvas.locator('[data-object]').count()
+    await p.keyboard.press('Control+d')
+    await expect(canvas.locator('[data-object]')).toHaveCount(objCountBeforeDup + 1)
+    await p.keyboard.press('Backspace')
+    await expect(canvas.locator('[data-object]')).toHaveCount(objCountBeforeDup)
+    await button(p, 'Hình khối').click()
+    await p.getByRole('combobox', { name: 'Hình', exact: true }).selectOption('callout')
+    await p.getByRole('spinbutton', { name: 'Rộng (%)', exact: true }).fill('12')
+    await p.getByRole('spinbutton', { name: 'Cao (%)', exact: true }).fill('5')
+    await p.getByRole('spinbutton', { name: 'X (%)', exact: true }).fill('72')
+    await p.getByRole('spinbutton', { name: 'Y (%)', exact: true }).fill('78')
+    await canvas.locator('.sheet-object.shape').click()
+    await p.keyboard.press('Delete')
+    await expect(canvas.locator('.shape')).toHaveCount(0)
+    await button(p, 'Hoàn tác').click()
+    await expect(canvas.locator('.object-shape.callout')).toHaveCount(1)
+    await button(p, 'Ảnh').click()
+    await p.getByRole('combobox', { name: 'Ảnh minh họa', exact: true }).selectOption('stars')
+    await expect(canvas.locator('.sheet-object.image img')).toHaveAttribute(
+      'src',
+      '/classroom/stars.svg'
+    )
+    const picked = p.waitForEvent('filechooser')
+    await button(p, 'Thay ảnh…').click()
+    await (await picked).setFiles({ name: 'Quy-dao.png', mimeType: 'image/png', buffer: png })
+    const image = canvas.locator('.sheet-object.image img')
+    await expect(image).toHaveAttribute('src', /\/api\/presentations\/[^/]+\/media\//)
+    await expect.poll(() => image.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true)
+    const firstAsset = await image.getAttribute('src')
+    const replacement = p.waitForEvent('filechooser')
+    await button(p, 'Thay ảnh…').click()
+    await (
+      await replacement
+    ).setFiles({
+      name: 'Sao Thổ.webp',
+      mimeType: 'image/webp',
+      buffer: await readFile('apps/web/public/classroom/saturn.webp'),
+    })
+    await expect(image).not.toHaveAttribute('src', firstAsset)
+    await expect(p.getByRole('combobox', { name: 'Ảnh minh họa', exact: true })).toHaveCount(0)
+    await p.locator('.editor-properties').getByRole('button', { name: /Lấp đầy/ }).click()
+    await expect(canvas.locator('.sheet-object.image')).toHaveAttribute('data-fit', 'cover')
+    await p.getByRole('spinbutton', { name: 'Rộng (%)', exact: true }).fill('10')
+    await p.getByRole('spinbutton', { name: 'Cao (%)', exact: true }).fill('12')
+    await p.getByRole('spinbutton', { name: 'X (%)', exact: true }).fill('73')
+    await p.getByRole('spinbutton', { name: 'Y (%)', exact: true }).fill('65')
+    await expect(button(p, 'Đưa lên trên')).toBeDisabled()
+    await button(p, 'Đưa xuống dưới').click()
+    await expect(button(p, 'Đưa lên trên')).toBeEnabled()
+    await button(p, 'Đưa lên trên').click()
+    await expect(button(p, 'Đưa lên trên')).toBeDisabled()
+    await button(p, 'Thêm').click()
+    await p.getByLabel('Tiêu đề slide').fill('Trang thứ hai')
+    await p.getByLabel('Mẫu thiết kế').selectOption('academic')
+    await expect(canvas.locator('.sheet-object.paragraph').last()).toHaveCSS('color', 'rgb(52, 59, 71)')
+    await p.getByRole('button', { name: /Bố cục nhanh/ }).click()
+    await p.getByRole('button', { name: /So sánh 2 cột/ }).click()
+    expect(await canvas.locator('.sheet-object.paragraph').count()).toBeGreaterThanOrEqual(3)
+    await button(p, 'Thêm').click()
+    await expect(p.getByLabel('Mẫu thiết kế')).toHaveValue('academic')
+    await expect(canvas.locator('.sheet-object.paragraph').last()).toHaveCSS('color', 'rgb(52, 59, 71)')
+    await button(p, 'Xóa').click()
+    await button(p, 'Nhân bản').click()
+    await p.getByLabel('Tiêu đề slide').fill('Bản tạm')
+    await button(p, 'Lên').click()
+    await expect(p.locator('.thumb-item.current')).toHaveAccessibleName(/Slide 2 · Bản tạm/)
+    await p.locator('.thumb-item.current').focus()
+    await p.keyboard.press('Alt+ArrowDown')
+    await expect(p.locator('.thumb-item.current')).toHaveAccessibleName(/Slide 3 · Bản tạm/)
+    await button(p, 'Xóa').click()
+    await p.locator('.thumb-item').first().click()
+    await button(p, 'Thu gọn thuộc tính').click()
+    await button(p, 'Thuộc tính').click()
+    await button(p, 'Thu gọn dàn ý').click()
+    await button(p, 'Dàn ý').click()
+    await p.route(
+      '**/api/presentations/*/save',
+      (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{}' }),
+      { times: 1 }
+    )
+    await button(p, 'Lưu').click()
+    await expect(p.locator('.editor-shell').getByRole('alert')).toBeVisible()
+    await expect(p.locator('.editor-title small')).toContainText('Lưu thất bại')
+    await expect(obj).toContainText(text)
+    await button(p, 'Thư viện').click()
+    await expect(p.getByRole('dialog')).toContainText('chưa lưu')
+    await button(p, 'Tiếp tục sửa').click()
+    await button(p, 'Lưu').click()
+    await expect(p.locator('.editor-title small')).toContainText('Đã lưu')
+    const aiAvailable = !!(
+      (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY) &&
+      (process.env.GEMINI_MODEL || process.env.AI_MODEL)
+    )
+    await button(p, 'Hỗ trợ AI').click()
+    const aiDialog = p.getByRole('dialog')
+    await expect(button(aiDialog, 'Gợi ý ghi chú thuyết trình')).toHaveAttribute('aria-pressed', 'true')
+    await button(aiDialog, 'Tạo đề xuất AI').click()
+    if (aiAvailable) {
+      await expect(button(aiDialog, 'Áp dụng vào slide')).toBeVisible({ timeout: 40000 })
+      const suggestedNotes = await aiDialog.getByLabel('Ghi chú thuyết trình đề xuất').inputValue()
+      expect(suggestedNotes.length).toBeGreaterThan(10)
+      await button(aiDialog, 'Áp dụng vào slide').click()
+      await expect(aiDialog).toHaveCount(0)
+      await expect(p.getByLabel('Ghi chú giảng viên')).toHaveValue(suggestedNotes)
+      await expect(obj).toContainText(text)
+      await button(p, 'Hoàn tác').click()
+      await expect(p.getByLabel('Ghi chú giảng viên')).toHaveValue(note)
+    } else {
+      await expect(aiDialog.getByRole('alert')).toContainText('Gemini chưa được cấu hình')
+      await button(aiDialog, 'Đóng').click()
+    }
+    await p.reload()
+    await expect(obj).toContainText(text)
+    await expect(p.getByLabel('Ghi chú giảng viên')).toHaveValue(note)
+    await expect(image).toHaveAttribute('src', /\/media\//)
+    await expect(canvas.locator('.sheet-object.image')).toHaveAttribute('data-fit', 'cover')
+    await expect(canvas.locator('.object-shape.callout')).toHaveCount(1)
+    await expect(obj).toHaveCSS('text-align', 'center')
+    await expect(obj).toHaveCSS('color', 'rgb(250, 238, 221)')
+    await button(p, 'Quản lý Quiz').click()
+    const quizDlg = p.getByRole('dialog')
+    await button(quizDlg, 'Tạo Quiz thủ công').click()
+    await quizDlg.getByLabel('Tên Quiz').fill('Quiz đối chiếu nguồn')
+    await quizDlg.getByLabel('Nội dung câu hỏi').fill('Slide đầu tiên nêu nội dung gì?')
+    for (const [idx, opt] of ['Dấu tiếng Việt', 'Không có chữ', 'Chỉ có hình', 'Trang trống'].entries()) {
+      await quizDlg.getByLabel('Phương án ' + 'ABCD'[idx]).fill(opt)
+    }
+    await quizDlg.getByLabel('Đáp án đúng').selectOption('0')
+    await quizDlg.getByLabel('Giải thích đáp án').fill('Slide hiển thị Dấu tiếng Việt.')
+    await button(quizDlg, 'Duyệt Quiz').click()
+    await expect(quizDlg.getByText(/Đã duyệt/)).toBeVisible()
+    await button(quizDlg, 'Đóng').click()
+    await p.reload()
+    await button(p, 'Quản lý Quiz').click()
+    await button(quizDlg, 'Sửa Quiz').click()
+    const sourceDetails = quizDlg.locator('details').filter({ hasText: 'Đối chiếu slide nguồn' })
+    await expect(sourceDetails).toBeVisible()
+    if (!(await sourceDetails.evaluate((el) => el.open))) {
+      await sourceDetails.locator('summary').click()
+    }
+    await expect(sourceDetails).toContainText('Quan sát quỹ đạo')
+    await button(quizDlg, 'Đóng').click()
+    await mkdir(capture, { recursive: true })
+    await p.screenshot({ path: capture + '/editor.png' })
+    await button(p, 'Xem trước').click()
+    await expect(p.getByRole('dialog')).toContainText(text)
+    await p.keyboard.press('Escape')
+    const stale = await ctx.newPage()
+    await stale.goto(editorUrl)
+    await stale.getByLabel('Ghi chú giảng viên').fill('Bản ở tab cũ')
+    await p.getByLabel('Ghi chú giảng viên').fill(note + ' mới')
+    await button(p, 'Lưu').click()
+    await expect(p.getByRole('status')).toHaveText('Đã lưu bài giảng')
+    await button(stale, 'Lưu').click()
+    await expect(stale.locator('.editor-shell').getByRole('alert')).toContainText('nơi khác')
+    await expect(stale.getByLabel('Ghi chú giảng viên')).toHaveValue('Bản ở tab cũ')
+    await button(stale, 'Tải bản mới nhất tại đây').click()
+    await expect(stale.getByLabel('Ghi chú giảng viên')).toHaveValue(note + ' mới')
+    await stale.close()
+    await button(p, 'Trình chiếu').click()
+    await button(p.getByRole('dialog'), 'Trình chiếu').click()
+    const host = p.locator('.uf-now .visual-slide')
+    await expect(host).toContainText(text)
+    const invite = await p.getByRole('link', { name: 'Link tham gia' }).getAttribute('href')
+    const popup = ctx.waitForEvent('page')
+    await button(p, 'Mở màn chiếu').click()
+    const projector = await popup
+    const guest = await audience.newPage()
+    await guest.goto(invite)
+    await button(guest, 'Tham gia phòng').click()
+    for (const [page, sel] of [
+      [guest, '.lesson-surface'],
+      [projector, '.project-paper'],
+    ]) {
+      const stage = page.locator(sel)
+      await expect(stage).toContainText(text)
+      await expect(stage.locator('.sheet-object.image[data-fit="cover"]')).toHaveCount(1)
+      await expect(stage.locator('.object-shape.callout')).toHaveCount(1)
+      await expect(page.getByText(note, { exact: true })).toHaveCount(0)
+      await expect
+        .poll(() =>
+          stage
+            .locator('.sheet-object.image img')
+            .evaluate((el) => el.complete && el.naturalWidth > 0)
+        )
+        .toBe(true)
+    }
+    const edit = await ctx.newPage()
+    await edit.goto(editorUrl)
+    await edit.getByLabel('Nội dung', { exact: true }).fill('Nội dung của buổi sau')
+    await button(edit, 'Lưu').click()
+    await expect(edit.locator('.editor-title small')).toContainText('Đã lưu')
+    await expect(button(edit, 'Mở Quản lý Quiz')).toBeVisible()
+    await expect(host).toContainText(text)
+    await expect(guest.locator('.lesson-surface')).toContainText(text)
+    await expect(projector.locator('.project-paper')).toContainText(text)
+    expect(errors).toEqual([])
+  } finally {
+    await Promise.all([ctx.close(), audience.close()])
+  }
+})

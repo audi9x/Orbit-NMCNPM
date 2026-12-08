@@ -1,0 +1,30 @@
+{
+  "name": "ticketbox-classroom",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24.19.0"
+  },
+  "scripts": {
+    "setup:local": "node scripts/setup-local.mjs",
+    "dev": "npm run build && node scripts/local.mjs",
+    "build": "npm run build -w @classroom/slides && npm run build -w @classroom/api && npm run build -w @classroom/web",
+    "typecheck": "tsc --noEmit -p packages/slides/tsconfig.json && tsc --noEmit -p apps/api/tsconfig.json && tsc --noEmit -p apps/web/tsconfig.json",
+    "start": "node --env-file-if-exists=.env apps/api/dist/main.js",
+    "migrate": "node --env-file-if-exists=.env db/migrate.mjs",
+    "seed": "node --env-file-if-exists=.env db/seed.mjs",
+    "test": "npm run build && node scripts/verify.mjs",
+    "test:built": "node scripts/verify.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "^24.0.0",
+    "embedded-postgres": "18.7.0-beta.19",
+    "jsqr": "1.4.0",
+    "typescript": "~5.9.3"
+  }
+}

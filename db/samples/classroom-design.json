@@ -1,0 +1,620 @@
+[
+  {
+    "id": "solar",
+    "title": "Khám phá Hệ Mặt Trời",
+    "subject": "Thiên văn học",
+    "theme": "space",
+    "status": "Sealed",
+    "updated": "2026-11-22T09:00:00Z",
+    "slides": [
+      {
+        "id": "S1",
+        "layout": "title",
+        "title": "Khám phá Hệ Mặt Trời",
+        "body": "Từ vị trí của Trái Đất, hãy tìm những hành tinh ở xa Mặt Trời hơn.",
+        "notes": "Mời lớp đưa ra một dự đoán trước khi chuyển slide.",
+        "visual": {
+          "theme": "space",
+          "subject": "Thiên văn học",
+          "deckTitle": "Khám phá Hệ Mặt Trời",
+          "number": 1,
+          "template": "astronomy",
+          "titleLines": [
+            "Khám phá",
+            "Hệ Mặt Trời"
+          ],
+          "footer": "HỆ MẶT TRỜI",
+          "image": "saturn"
+        }
+      },
+      {
+        "id": "S2",
+        "layout": "content",
+        "title": "Một hành tinh khí khổng lồ",
+        "body": "Sao Thổ là hành tinh thứ sáu tính từ Mặt Trời.",
+        "notes": "",
+        "visual": {
+          "theme": "space",
+          "subject": "Thiên văn học",
+          "deckTitle": "Khám phá Hệ Mặt Trời",
+          "number": 2,
+          "template": "astronomy",
+          "titleLines": [
+            "Một hành tinh",
+            "khí khổng lồ"
+          ],
+          "footer": "HỆ MẶT TRỜI",
+          "image": "saturn"
+        }
+      },
+      {
+        "id": "S3",
+        "layout": "content",
+        "title": "So sánh hai hành tinh",
+        "body": "Quan sát điểm giống nhau giữa Sao Mộc và Sao Thổ.",
+        "notes": "",
+        "visual": {
+          "theme": "space",
+          "subject": "Thiên văn học",
+          "deckTitle": "Khám phá Hệ Mặt Trời",
+          "number": 3,
+          "template": "astronomy",
+          "titleLines": [
+            "So sánh",
+            "hai hành tinh"
+          ],
+          "footer": "HỆ MẶT TRỜI",
+          "image": "saturn"
+        }
+      },
+      {
+        "id": "S4",
+        "layout": "content",
+        "title": "Sao Thổ và những vành đai",
+        "body": "Hàng tỉ mảnh băng và đá chuyển động quanh một hành tinh khí khổng lồ.",
+        "notes": "",
+        "visual": {
+          "theme": "space",
+          "subject": "Thiên văn học",
+          "deckTitle": "Khám phá Hệ Mặt Trời",
+          "number": 4,
+          "template": "astronomy",
+          "titleLines": [
+            "Sao Thổ và",
+            "những vành đai"
+          ],
+          "footer": "HỆ MẶT TRỜI",
+          "image": "saturn"
+        }
+      },
+      {
+        "id": "S5",
+        "layout": "content",
+        "title": "Ánh sáng và bóng đổ",
+        "body": "Lần theo bóng của vành đai trên bề mặt mây của Sao Thổ.",
+        "notes": "",
+        "visual": {
+          "theme": "space",
+          "subject": "Thiên văn học",
+          "deckTitle": "Khám phá Hệ Mặt Trời",
+          "number": 5,
+          "template": "astronomy",
+          "titleLines": [
+            "Ánh sáng và",
+            "bóng đổ"
+          ],
+          "footer": "HỆ MẶT TRỜI",
+          "image": "saturn"
+        }
+      },
+      {
+        "id": "S6",
+        "layout": "content",
+        "title": "Bên dưới tầng mây",
+        "body": "Khí hydro và heli chiếm phần lớn thành phần của hành tinh.",
+        "notes": "",
+        "visual": {
+          "theme": "space",
+          "subject": "Thiên văn học",
+          "deckTitle": "Khám phá Hệ Mặt Trời",
+          "number": 6,
+          "template": "astronomy",
+          "titleLines": [
+            "Bên dưới",
+            "tầng mây"
+          ],
+          "footer": "HỆ MẶT TRỜI",
+          "image": "saturn"
+        }
+      },
+      {
+        "id": "S7",
+        "layout": "content",
+        "title": "Theo dấu Cassini",
+        "body": "Đối chiếu những chi tiết có thể quan sát trong ảnh chụp của tàu Cassini.",
+        "notes": "",
+        "visual": {
+          "theme": "space",
+          "subject": "Thiên văn học",
+          "deckTitle": "Khám phá Hệ Mặt Trời",
+          "number": 7,
+          "template": "astronomy",
+          "titleLines": [
+            "Theo dấu",
+            "Cassini"
+          ],
+          "footer": "HỆ MẶT TRỜI",
+          "image": "saturn"
+        }
+      },
+      {
+        "id": "S8",
+        "layout": "content",
+        "title": "Đọc ảnh thiên văn",
+        "body": "Dùng ánh sáng và bóng đổ để xác định hướng chiếu sáng.",
+        "notes": "",
+        "visual": {
+          "theme": "space",
+          "subject": "Thiên văn học",
+          "deckTitle": "Khám phá Hệ Mặt Trời",
+          "number": 8,
+          "template": "astronomy",
+          "titleLines": [
+            "Đọc ảnh",
+            "thiên văn"
+          ],
+          "footer": "HỆ MẶT TRỜI",
+          "image": "saturn"
+        }
+      },
+      {
+        "id": "S9",
+        "layout": "content",
+        "title": "Vật chất trên quỹ đạo",
+        "body": "So sánh chuyển động của các hạt ở những khoảng cách khác nhau.",
+        "notes": "",
+        "visual": {
+          "theme": "space",
+          "subject": "Thiên văn học",
+          "deckTitle": "Khám phá Hệ Mặt Trời",
+          "number": 9,
+          "template": "astronomy",
+          "titleLines": [
+            "Vật chất trên",
+            "quỹ đạo"
+          ],
+          "footer": "HỆ MẶT TRỜI",
+          "image": "saturn"
+        }
+      },
+      {
+        "id": "S10",
+        "layout": "content",
+        "title": "Ôn tập cuối bài",
+        "body": "Nhắc lại vị trí của Sao Thổ và thành phần chính của các vành đai.",
+        "notes": "",
+        "visual": {
+          "theme": "space",
+          "subject": "Thiên văn học",
+          "deckTitle": "Khám phá Hệ Mặt Trời",
+          "number": 10,
+          "template": "astronomy",
+          "titleLines": [
+            "Ôn tập",
+            "cuối bài"
+          ],
+          "footer": "HỆ MẶT TRỜI",
+          "image": "saturn"
+        }
+      }
+    ]
+  },
+  {
+    "id": "waves",
+    "title": "Sóng và sự giao thoa",
+    "subject": "Vật lý",
+    "theme": "waves",
+    "status": "Working",
+    "updated": "2026-11-21T09:00:00Z",
+    "slides": [
+      {
+        "id": "S1",
+        "layout": "title",
+        "title": "Sóng và sự giao thoa",
+        "body": "Quan sát hiện tượng và nêu câu hỏi của bạn.",
+        "notes": "Mời lớp đưa ra một dự đoán trước khi chuyển slide.",
+        "visual": {
+          "theme": "waves",
+          "subject": "Vật lý",
+          "deckTitle": "Sóng và sự giao thoa",
+          "number": 1,
+          "template": "sheet",
+          "frame": {
+            "x": 8,
+            "y": 54,
+            "w": 56,
+            "h": 22
+          },
+          "size": 3.4
+        }
+      },
+      {
+        "id": "S2",
+        "layout": "content",
+        "title": "Mục tiêu bài học",
+        "body": "Xác định các đặc điểm và so sánh kết quả.",
+        "notes": "",
+        "visual": {
+          "theme": "waves",
+          "subject": "Vật lý",
+          "deckTitle": "Sóng và sự giao thoa",
+          "number": 2,
+          "template": "sheet",
+          "frame": {
+            "x": 8,
+            "y": 54,
+            "w": 56,
+            "h": 22
+          },
+          "size": 3.4
+        }
+      },
+      {
+        "id": "S3",
+        "layout": "content",
+        "title": "Quan sát và nhận xét",
+        "body": "Thảo luận với lớp, sau đó kiểm tra dự đoán.",
+        "notes": "",
+        "visual": {
+          "theme": "waves",
+          "subject": "Vật lý",
+          "deckTitle": "Sóng và sự giao thoa",
+          "number": 3,
+          "template": "sheet",
+          "frame": {
+            "x": 8,
+            "y": 54,
+            "w": 56,
+            "h": 22
+          },
+          "size": 3.4
+        }
+      },
+      {
+        "id": "S4",
+        "layout": "content",
+        "title": "Thảo luận",
+        "body": "Quan sát hiện tượng và nêu câu hỏi của bạn.",
+        "notes": "",
+        "visual": {
+          "theme": "waves",
+          "subject": "Vật lý",
+          "deckTitle": "Sóng và sự giao thoa",
+          "number": 4,
+          "template": "sheet",
+          "frame": {
+            "x": 8,
+            "y": 54,
+            "w": 56,
+            "h": 22
+          },
+          "size": 3.4
+        }
+      },
+      {
+        "id": "S5",
+        "layout": "content",
+        "title": "Vận dụng",
+        "body": "Xác định các đặc điểm và so sánh kết quả.",
+        "notes": "",
+        "visual": {
+          "theme": "waves",
+          "subject": "Vật lý",
+          "deckTitle": "Sóng và sự giao thoa",
+          "number": 5,
+          "template": "sheet",
+          "frame": {
+            "x": 8,
+            "y": 54,
+            "w": 56,
+            "h": 22
+          },
+          "size": 3.4
+        }
+      },
+      {
+        "id": "S6",
+        "layout": "content",
+        "title": "Tổng kết",
+        "body": "Thảo luận với lớp, sau đó kiểm tra dự đoán.",
+        "notes": "",
+        "visual": {
+          "theme": "waves",
+          "subject": "Vật lý",
+          "deckTitle": "Sóng và sự giao thoa",
+          "number": 6,
+          "template": "sheet",
+          "frame": {
+            "x": 8,
+            "y": 54,
+            "w": 56,
+            "h": 22
+          },
+          "size": 3.4
+        }
+      }
+    ]
+  },
+  {
+    "id": "geometry",
+    "title": "Hình học trong tự nhiên",
+    "subject": "Toán học",
+    "theme": "geometry",
+    "status": "Working",
+    "updated": "2026-11-20T09:00:00Z",
+    "slides": [
+      {
+        "id": "S1",
+        "layout": "title",
+        "title": "Hình học trong tự nhiên",
+        "body": "Quan sát hiện tượng và nêu câu hỏi của bạn.",
+        "notes": "Mời lớp đưa ra một dự đoán trước khi chuyển slide.",
+        "visual": {
+          "theme": "geometry",
+          "subject": "Toán học",
+          "deckTitle": "Hình học trong tự nhiên",
+          "number": 1,
+          "template": "sheet",
+          "frame": {
+            "x": 8,
+            "y": 54,
+            "w": 56,
+            "h": 22
+          },
+          "size": 3.4
+        }
+      },
+      {
+        "id": "S2",
+        "layout": "content",
+        "title": "Mục tiêu bài học",
+        "body": "Xác định các đặc điểm và so sánh kết quả.",
+        "notes": "",
+        "visual": {
+          "theme": "geometry",
+          "subject": "Toán học",
+          "deckTitle": "Hình học trong tự nhiên",
+          "number": 2,
+          "template": "sheet",
+          "frame": {
+            "x": 8,
+            "y": 54,
+            "w": 56,
+            "h": 22
+          },
+          "size": 3.4
+        }
+      },
+      {
+        "id": "S3",
+        "layout": "content",
+        "title": "Quan sát và nhận xét",
+        "body": "Thảo luận với lớp, sau đó kiểm tra dự đoán.",
+        "notes": "",
+        "visual": {
+          "theme": "geometry",
+          "subject": "Toán học",
+          "deckTitle": "Hình học trong tự nhiên",
+          "number": 3,
+          "template": "sheet",
+          "frame": {
+            "x": 8,
+            "y": 54,
+            "w": 56,
+            "h": 22
+          },
+          "size": 3.4
+        }
+      },
+      {
+        "id": "S4",
+        "layout": "content",
+        "title": "Thảo luận",
+        "body": "Quan sát hiện tượng và nêu câu hỏi của bạn.",
+        "notes": "",
+        "visual": {
+          "theme": "geometry",
+          "subject": "Toán học",
+          "deckTitle": "Hình học trong tự nhiên",
+          "number": 4,
+          "template": "sheet",
+          "frame": {
+            "x": 8,
+            "y": 54,
+            "w": 56,
+            "h": 22
+          },
+          "size": 3.4
+        }
+      },
+      {
+        "id": "S5",
+        "layout": "content",
+        "title": "Vận dụng",
+        "body": "Xác định các đặc điểm và so sánh kết quả.",
+        "notes": "",
+        "visual": {
+          "theme": "geometry",
+          "subject": "Toán học",
+          "deckTitle": "Hình học trong tự nhiên",
+          "number": 5,
+          "template": "sheet",
+          "frame": {
+            "x": 8,
+            "y": 54,
+            "w": 56,
+            "h": 22
+          },
+          "size": 3.4
+        }
+      }
+    ]
+  },
+  {
+    "id": "light",
+    "title": "Ánh sáng và quang phổ",
+    "subject": "Vật lý",
+    "theme": "spectrum",
+    "status": "Sealed",
+    "updated": "2026-11-19T09:00:00Z",
+    "slides": [
+      {
+        "id": "S1",
+        "layout": "title",
+        "title": "Ánh sáng và quang phổ",
+        "body": "Quan sát hiện tượng và nêu câu hỏi của bạn.",
+        "notes": "Mời lớp đưa ra một dự đoán trước khi chuyển slide.",
+        "visual": {
+          "theme": "spectrum",
+          "subject": "Vật lý",
+          "deckTitle": "Ánh sáng và quang phổ",
+          "number": 1,
+          "template": "sheet",
+          "frame": {
+            "x": 8,
+            "y": 54,
+            "w": 56,
+            "h": 22
+          },
+          "size": 3.4
+        }
+      },
+      {
+        "id": "S2",
+        "layout": "content",
+        "title": "Mục tiêu bài học",
+        "body": "Xác định các đặc điểm và so sánh kết quả.",
+        "notes": "",
+        "visual": {
+          "theme": "spectrum",
+          "subject": "Vật lý",
+          "deckTitle": "Ánh sáng và quang phổ",
+          "number": 2,
+          "template": "sheet",
+          "frame": {
+            "x": 8,
+            "y": 54,
+            "w": 56,
+            "h": 22
+          },
+          "size": 3.4
+        }
+      },
+      {
+        "id": "S3",
+        "layout": "content",
+        "title": "Quan sát và nhận xét",
+        "body": "Thảo luận với lớp, sau đó kiểm tra dự đoán.",
+        "notes": "",
+        "visual": {
+          "theme": "spectrum",
+          "subject": "Vật lý",
+          "deckTitle": "Ánh sáng và quang phổ",
+          "number": 3,
+          "template": "sheet",
+          "frame": {
+            "x": 8,
+            "y": 54,
+            "w": 56,
+            "h": 22
+          },
+          "size": 3.4
+        }
+      },
+      {
+        "id": "S4",
+        "layout": "content",
+        "title": "Thảo luận",
+        "body": "Quan sát hiện tượng và nêu câu hỏi của bạn.",
+        "notes": "",
+        "visual": {
+          "theme": "spectrum",
+          "subject": "Vật lý",
+          "deckTitle": "Ánh sáng và quang phổ",
+          "number": 4,
+          "template": "sheet",
+          "frame": {
+            "x": 8,
+            "y": 54,
+            "w": 56,
+            "h": 22
+          },
+          "size": 3.4
+        }
+      },
+      {
+        "id": "S5",
+        "layout": "content",
+        "title": "Vận dụng",
+        "body": "Xác định các đặc điểm và so sánh kết quả.",
+        "notes": "",
+        "visual": {
+          "theme": "spectrum",
+          "subject": "Vật lý",
+          "deckTitle": "Ánh sáng và quang phổ",
+          "number": 5,
+          "template": "sheet",
+          "frame": {
+            "x": 8,
+            "y": 54,
+            "w": 56,
+            "h": 22
+          },
+          "size": 3.4
+        }
+      },
+      {
+        "id": "S6",
+        "layout": "content",
+        "title": "Tổng kết",
+        "body": "Thảo luận với lớp, sau đó kiểm tra dự đoán.",
+        "notes": "",
+        "visual": {
+          "theme": "spectrum",
+          "subject": "Vật lý",
+          "deckTitle": "Ánh sáng và quang phổ",
+          "number": 6,
+          "template": "sheet",
+          "frame": {
+            "x": 8,
+            "y": 54,
+            "w": 56,
+            "h": 22
+          },
+          "size": 3.4
+        }
+      },
+      {
+        "id": "S7",
+        "layout": "content",
+        "title": "Mục tiêu bài học",
+        "body": "Quan sát hiện tượng và nêu câu hỏi của bạn.",
+        "notes": "",
+        "visual": {
+          "theme": "spectrum",
+          "subject": "Vật lý",
+          "deckTitle": "Ánh sáng và quang phổ",
+          "number": 7,
+          "template": "sheet",
+          "frame": {
+            "x": 8,
+            "y": 54,
+            "w": 56,
+            "h": 22
+          },
+          "size": 3.4
+        }
+      }
+    ]
+  }
+]

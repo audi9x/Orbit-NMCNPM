@@ -1,0 +1,6 @@
+db/migrations/*.sql text eol=lf
+apps/web/public/classroom/approved.css text eol=lf
+# Preserve the exact SQL bytes already checksummed by PostgreSQL migration 010.
+db/migrations/010_guest_numbers.sql -text
+*.docx binary
+*.pdf binary

@@ -1,0 +1,97 @@
+.uf .chat-log p {
+  white-space: pre-wrap;
+}
+.uf .chat-log {
+  overflow-anchor: auto;
+}
+.uf .host-controls > .host-chat {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.uf .chat-member {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+}
+.uf .chat-member button {
+  font: inherit;
+  white-space: nowrap;
+}
+.uf .host-emoji-counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  flex: none;
+}
+.uf .message-reactions, .uf .reaction-picker { display: inline-flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+.uf .reaction-picker { border: 1px solid var(--line); border-radius: 9px; background: white; padding: 2px; }
+.uf .chat-row .reaction-picker button { border: 0; min-width: 28px; min-height: 28px; padding: 2px; font-size: 16px; }
+.uf .chat-row .reaction-trigger { min-width: 30px; min-height: 28px; font-size: 16px; line-height: 1; color: #49415e; }
+.uf .chat-row .reaction-trigger span { font-size: 11px; vertical-align: top; }
+@media (hover: hover) {
+  .uf .chat-row:not(:hover):not(:focus-within) .reaction-trigger { opacity: .88; }
+  .uf .reaction-picker button:hover { background: #eee9fc; }
+}
+@media (pointer: coarse) {
+  .uf .chat-row :is(.reaction-trigger,.reaction-picker button) { min-width: 38px; min-height: 38px; }
+}
+.uf .chat-toggle {
+  position: relative;
+}
+.uf .chat-toggle[data-unread]::after {
+  content: attr(data-unread);
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-radius: 10px;
+  padding: 0 4px;
+  font-size: 9px;
+  color: white;
+  background: #60449a;
+}
+.uf .project-paper {
+  position: relative;
+}
+.uf .project-overlay h2 {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 791px) and (min-height: 541px), (min-width: 951px) {
+  .uf .uf-guest-body.qa-open {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(286px, 24vw, 368px);
+    width: min(
+      100%,
+      calc((100dvh - 137px) * 1.77778 + clamp(286px, 24vw, 368px) + 2 * var(--edge) + 12px)
+    );
+    max-width: 100%;
+    align-items: start;
+    gap: 12px;
+  }
+  .uf .guest-workspace.qa-open > .live-chat {
+    contain: size;
+    min-height: 0;
+    height: calc(100% - 61px);
+    max-height: none;
+  }
+}
+@media (max-width: 790px), (max-width: 950px) and (max-height: 540px) {
+  .uf .guest-workspace.qa-open {
+    display: block;
+  }
+  .uf .guest-workspace .live-chat {
+    bottom: 0;
+    height: min(560px, 82dvh);
+    max-height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .uf .chat-compose textarea {
+    font-size: 16px;
+  }
+}

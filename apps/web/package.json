@@ -1,0 +1,22 @@
+{
+  "name": "@classroom/web",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "build": "next build --webpack",
+    "prebuild": "node ../../scripts/prepare-classroom-design.mjs"
+  },
+  "dependencies": {
+    "@classroom/slides": "0.1.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "qrcode": "^1.5.4",
+    "socket.io-client": "4.8.4"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19"
+  }
+}

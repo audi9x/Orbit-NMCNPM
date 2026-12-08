@@ -1,0 +1,654 @@
+.uf .editor-shell .editor-header {
+  color: var(--studio-ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 8px 16px;
+  min-height: 56px;
+}
+.uf .editor-shell .editor-title {
+  flex: 1 1 160px;
+  min-width: 140px;
+  max-width: none;
+}
+.uf .editor-shell .editor-title > b,
+.uf .editor-shell .editor-title small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.uf .editor-shell .spacer {
+  flex: 0 1 auto;
+}
+.uf .editor-shell .editor-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.uf .editor-shell .editor-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0.6rem 1rem;
+  color: #932c38;
+}
+.uf .editor-shell .editor-native {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+  cursor: text;
+}
+.uf .editor-shell .editor-native.selected-native {
+  outline: 1px solid #ac99ec;
+}
+.uf .editor-shell .editor-hint {
+  display: block;
+  color: var(--studio-muted);
+  line-height: 1.45;
+}
+.uf .editor-shell .editor-properties {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.uf .editor-shell .editor-properties fieldset {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+.uf .editor-shell .editor-properties select,
+.uf .editor-shell .editor-properties input,
+.uf .editor-shell .editor-properties textarea {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.uf .editor-shell .editor-properties .prop-pair :is(select, input:not([type='color'])) {
+  padding: 6px 7px;
+  font-size: 12.5px;
+}
+.uf .editor-shell .editor-native .canvas-text-input {
+  min-width: 3ch;
+  min-height: 1.15em;
+}
+.uf .editor-shell .thumb-item {
+  position: relative;
+}
+.uf .editor-shell .thumb-item.thumb-drop-before::before,
+.uf .editor-shell .thumb-item.thumb-drop-after::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.uf .editor-shell .thumb-item.thumb-drop-before::before {
+  top: -5px;
+}
+.uf .editor-shell .thumb-item.thumb-drop-after::after {
+  bottom: -5px;
+}
+.uf .editor-shell .thumb-item .uf-stage {
+  aspect-ratio: 16/9;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  pointer-events: none;
+}
+.uf .editor-shell :is(.editor-list, .editor-properties, .editor-work) {
+  min-width: 0;
+}
+.uf .editor-shell .editor-grid {
+  grid-template-columns: 180px minmax(0, 1fr) 244px;
+}
+.uf .editor-shell .editor-grid.left-closed {
+  grid-template-columns: minmax(0, 1fr) 244px;
+}
+.uf .editor-shell .editor-grid.right-closed {
+  grid-template-columns: 180px minmax(0, 1fr);
+}
+.uf .editor-shell .editor-grid.left-closed.right-closed {
+  grid-template-columns: minmax(0, 1fr);
+}
+.uf .editor-shell .editor-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin-bottom: 8px;
+}
+.uf .editor-shell .editor-tools .uf-btn {
+  min-height: 30px;
+  padding: 5px 9px;
+  font-size: 12px;
+  gap: 5px;
+}
+.uf .editor-shell .editor-tools .uf-icon {
+  width: 15px;
+  height: 15px;
+}
+.uf .editor-shell .editor-tools .aspect-pill {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--studio-muted);
+}
+.uf .editor-shell .layout-menu-anchor {
+  position: relative;
+  display: inline-flex;
+}
+.uf .editor-shell .layout-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 12;
+  width: min(296px, 86vw);
+  display: grid;
+  gap: 4px;
+  padding: 7px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #fff;
+  box-shadow: 0 14px 36px rgba(28, 23, 52, 0.18);
+}
+.uf .editor-shell .layout-option {
+  display: grid;
+  gap: 2px;
+  padding: 7px 9px;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.uf .editor-shell .layout-option:hover,
+.uf .editor-shell .layout-option:focus-visible {
+  background: var(--wash);
+  border-color: #d4cbf0;
+}
+.uf .editor-shell .layout-option strong {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.uf .editor-shell .layout-option small {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin: 0;
+}
+.uf .editor-shell .editor-stage-area {
+  position: relative;
+  min-width: 0;
+}
+.uf .editor-shell .selection-float-bar {
+  position: absolute;
+  z-index: 8;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  max-width: calc(100% - 12px);
+  padding: 3px 6px;
+  border-radius: 9px;
+  border: 1px solid #d4cee8;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 8px 22px rgba(26, 22, 48, 0.16);
+  backdrop-filter: blur(8px);
+}
+.uf .editor-shell .float-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 25px;
+  min-width: 24px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #26233d;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.uf .editor-shell .float-btn:hover:not(:disabled) {
+  background: var(--wash);
+  color: var(--strong);
+}
+.uf .editor-shell .float-btn[aria-pressed='true'] {
+  background: var(--wash);
+  color: var(--strong);
+  border-color: #c5b8ee;
+}
+.uf .editor-shell .float-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.uf .editor-shell .float-btn.float-danger {
+  color: var(--error);
+}
+.uf .editor-shell .float-btn.float-danger:hover:not(:disabled) {
+  background: #fff0f3;
+}
+.uf .editor-shell .float-sep {
+  width: 1px;
+  height: 16px;
+  background: #dfdde9;
+  margin: 0 2px;
+}
+.uf .editor-shell .float-swatches,
+.uf .editor-shell .prop-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.uf .editor-shell .float-swatch,
+.uf .editor-shell .prop-swatch {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(32, 32, 53, 0.28);
+  cursor: pointer;
+}
+.uf .editor-shell :is(.float-swatch, .prop-swatch).is-current {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.uf .editor-shell .canvas-wrap > .uf-stage {
+  position: relative;
+  width: 100%;
+  max-width: calc((100dvh - 238px) * 16 / 9);
+  margin: auto;
+  aspect-ratio: 16/9;
+  min-height: 0;
+  padding: 0;
+}
+.uf .editor-shell .canvas-wrap .slide-art {
+  width: 100%;
+  margin: 0;
+}
+.uf .editor-shell .sheet-object.image[data-fit='cover'] img {
+  object-fit: cover;
+}
+.uf .editor-shell .sheet-object.is-selected {
+  outline: 1.5px solid #9c86f7;
+  overflow: visible;
+}
+.uf .editor-shell .resize-handle {
+  position: absolute;
+  right: auto;
+  bottom: auto;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border-radius: 50%;
+  background: #fff;
+  border: 1.5px solid #6047c8;
+  box-shadow: 0 1px 3px rgba(24, 20, 48, 0.25);
+  touch-action: none;
+  z-index: 3;
+}
+.uf .editor-shell .resize-handle::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+.uf .editor-shell .resize-handle.handle-nw {
+  left: -5px;
+  top: -5px;
+  cursor: nwse-resize;
+}
+.uf .editor-shell .resize-handle.handle-n {
+  left: calc(50% - 5px);
+  top: -5px;
+  cursor: ns-resize;
+}
+.uf .editor-shell .resize-handle.handle-ne {
+  right: -5px;
+  top: -5px;
+  cursor: nesw-resize;
+}
+.uf .editor-shell .resize-handle.handle-e {
+  right: -5px;
+  top: calc(50% - 5px);
+  cursor: ew-resize;
+}
+.uf .editor-shell .resize-handle.handle-se {
+  right: -5px;
+  bottom: -5px;
+  cursor: nwse-resize;
+}
+.uf .editor-shell .resize-handle.handle-s {
+  left: calc(50% - 5px);
+  bottom: -5px;
+  cursor: ns-resize;
+}
+.uf .editor-shell .resize-handle.handle-sw {
+  left: -5px;
+  bottom: -5px;
+  cursor: nesw-resize;
+}
+.uf .editor-shell .resize-handle.handle-w {
+  left: -5px;
+  top: calc(50% - 5px);
+  cursor: ew-resize;
+}
+.uf .editor-shell .snap-guide {
+  position: absolute;
+  pointer-events: none;
+  z-index: 5;
+}
+.uf .editor-shell .snap-guide-x {
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px dashed rgba(154, 128, 255, 0.85);
+}
+.uf .editor-shell .snap-guide-y {
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1px dashed rgba(154, 128, 255, 0.85);
+}
+.uf .editor-shell .snap-guide.is-center {
+  border-color: #7c5dfa;
+  border-style: solid;
+}
+.uf .editor-shell .thumb-item > span {
+  align-self: center;
+}
+.uf .editor-shell .speaker-notes textarea {
+  width: 100%;
+}
+.uf .editor-shell .slide-origin-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.uf .editor-shell .slide-origin-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f1eefb;
+  border: 1px solid #dcd4f5;
+  color: #463298;
+  font-size: 11.5px;
+  font-weight: 650;
+}
+.uf .editor-shell .slide-origin-badge.is-pending {
+  background: #fff6e6;
+  border-color: #e6b467;
+  color: #7a4100;
+}
+.uf .editor-shell .pptx-warning-box,
+.uf .editor-shell .pptx-warning-strip {
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid #e7c07b;
+  background: #fff8ec;
+  color: #6e3b00;
+  font-size: 12px;
+}
+.uf .editor-shell .pptx-warning-strip {
+  margin-bottom: 8px;
+}
+.uf .editor-shell :is(.pptx-warning-box, .pptx-warning-strip) summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.uf .editor-shell :is(.pptx-warning-box, .pptx-warning-strip) ul {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  display: grid;
+  gap: 4px;
+}
+.uf .editor-shell .slide-classic-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 7px 11px;
+  border-radius: 9px;
+  border: 1px solid #d8d2ef;
+  background: #f6f4fc;
+  font-size: 12.5px;
+}
+.uf .editor-shell .uploaded-media-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: #f6f5fb;
+  border: 1px solid var(--line);
+  font-size: 12px;
+}
+.uf .editor-shell .link-inline-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--strong);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.uf .editor-quiz-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0.5rem 1rem 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #e6a23c;
+  background: #fff7eb;
+  color: #7a4100;
+  font-size: 13px;
+}
+.uf .prop-inline-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.uf .prop-inline-group > .uf-btn {
+  flex: 1 1 auto;
+  min-height: 31px;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+.uf .prop-inline-group > .uf-btn[aria-pressed='true'] {
+  background: var(--wash);
+  color: var(--strong);
+  border-color: var(--accent);
+}
+.uf .uf-overlay:has(.slide-ai-dialog) {
+  width: min(640px, 94vw);
+  max-width: 94vw;
+  max-height: 90dvh;
+  overflow: auto;
+}
+.uf .slide-ai-dialog {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.uf .slide-ai-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.uf .slide-ai-mode {
+  flex: 1 1 160px;
+  min-height: 38px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.uf .slide-ai-mode.is-active {
+  background: var(--wash);
+  color: var(--strong);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.uf .slide-ai-hint {
+  font-size: 13px;
+  color: var(--muted);
+}
+.uf .slide-ai-field {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.uf .slide-ai-field :is(input, textarea) {
+  width: 100%;
+  font: inherit;
+  font-weight: 400;
+  padding: 9px 11px;
+  border: 1px solid #c7c5d7;
+  border-radius: 9px;
+  color: var(--ink);
+  background: #fff;
+}
+.uf .slide-ai-field textarea {
+  resize: vertical;
+  min-height: 76px;
+}
+.uf .slide-ai-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.uf .slide-ai-preview {
+  display: grid;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.uf .editor-mobile-guard {
+  display: none;
+}
+@media (max-width: 1190px) {
+  .uf .editor-shell .editor-grid {
+    grid-template-columns: 152px minmax(0, 1fr) 220px;
+    padding: 10px;
+    gap: 10px;
+  }
+  .uf .editor-shell .editor-grid.left-closed {
+    grid-template-columns: minmax(0, 1fr) 220px;
+  }
+  .uf .editor-shell .editor-grid.right-closed {
+    grid-template-columns: 152px minmax(0, 1fr);
+  }
+  .uf .editor-shell .editor-grid.left-closed.right-closed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .uf .editor-shell .editor-tools .aspect-pill {
+    display: none;
+  }
+}
+@media (max-width: 920px) {
+  .uf .editor-shell .editor-header {
+    padding: 7px 12px;
+    gap: 6px 8px;
+  }
+  .uf .editor-shell .editor-header .uf-btn {
+    min-height: 32px;
+    padding: 5px 9px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .uf .editor-shell .editor-grid {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .uf .editor-shell .editor-grid.right-closed {
+    grid-template-columns: 142px minmax(0, 1fr);
+  }
+  .uf .editor-shell .editor-grid.left-closed {
+    grid-template-columns: minmax(0, 1fr) 216px;
+  }
+}
+@media (max-height: 700px) and (min-width: 681px) {
+  .uf .editor-shell .editor-header {
+    min-height: 48px;
+    padding: 6px 14px;
+  }
+  .uf .editor-shell .editor-grid {
+    padding: 8px 12px;
+    gap: 9px;
+  }
+  .uf .editor-shell :is(.editor-list, .editor-properties) {
+    max-height: calc(100dvh - 66px);
+    padding: 10px;
+  }
+  .uf .editor-shell .editor-tools {
+    min-height: 32px;
+    margin-bottom: 5px;
+    gap: 5px;
+  }
+  .uf .editor-shell .canvas-wrap {
+    padding: 8px;
+  }
+  .uf .editor-shell .canvas-wrap > .uf-stage,
+  .uf .editor-shell .canvas-wrap .sheet-slide {
+    max-height: calc(100dvh - 256px);
+    max-width: calc((100dvh - 256px) * 16 / 9);
+  }
+  .uf .editor-shell .speaker-notes {
+    margin-top: 6px;
+    padding: 6px 10px;
+  }
+  .uf .editor-shell .speaker-notes textarea {
+    margin-top: 4px;
+    min-height: 38px;
+    max-height: 52px;
+    padding: 5px 8px;
+  }
+}
+@media (max-width: 680px) {
+  .uf .editor-shell {
+    display: none;
+  }
+  .uf .editor-mobile-guard {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    text-align: center;
+    gap: 12px;
+    min-height: 100dvh;
+    padding: 24px 18px;
+  }
+}

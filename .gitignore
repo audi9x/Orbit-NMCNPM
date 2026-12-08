@@ -1,0 +1,78 @@
+# Local credentials and configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+.npmrc
+.pgpass
+.pgpass.conf
+.aws/
+.secrets/
+credentials*.json
+service-account*.json
+
+# Course materials and unlicensed source documents
+*.pdf
+*.pptx
+*.ppt
+/references/
+/Pasted text*.txt
+
+# Dependencies, generated files and local tools
+node_modules/
+.next/
+next-env.d.ts
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.tools/
+.local/
+.cache/
+.npm/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Test runs and local databases
+test-results/
+playwright-report/
+artifacts/
+tmp/
+*.log
+*.tmp
+*.dump
+
+# Personal editor state
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+~$*
+
+# Machine-bound deployment material and private evidence
+**/pgdata/
+**/backups/
+*.dpapi
+*.pgpass
+*.backup
+*.token
+*.token.new
+tunnel.id
+runtime.json
+teacher-login.json
+Cookies
+Cookies-journal
+Local State
+User Data/
+chrome-profile/
+storageState.json
+cloudflared.yml
+.git-credentials
+.gitconfig
+*.p12
+venv/
