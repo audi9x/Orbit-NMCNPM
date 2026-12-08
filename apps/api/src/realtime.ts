@@ -1,4 +1,4 @@
-import { HttpException } from '@nestjs/common'
+import { HttpException, UnauthorizedException } from '@nestjs/common'
 import type { Server as HttpServer } from 'node:http'
 import { Server, Socket } from 'socket.io'
 import { classOrigin, teacherOrigin } from './config'
@@ -255,14 +255,22 @@ export function realtime(
       try {
         const role = asRole(payload?.role),
           sid = payload?.sid,
-          screen = socket.handshake.auth?.token
+          rawScreen = socket.handshake.auth?.token
+        if (role === 'projector' && rawScreen !== undefined && typeof rawScreen !== 'string') {
+          throw new UnauthorizedException()
+        }
+        const screen = typeof rawScreen === 'string' ? rawScreen : undefined
         const { head, actor, expiresAt, tokenHash } = await sessions.subscription(
           socket.request,
           sid,
           role,
           screen
         )
-        if (!socket.connected || attempt !== currentAttempt) return
+        if (!socket.connected) return
+        if (attempt !== currentAttempt) {
+          ack({ ok: false, status: 409, error: 'SUPERSEDED' })
+          return
+        }
         clearTimeout(subscribeTimeout)
         const sub: Subscription = { role, sid, screen, rev: head.rev, actor, expiresAt, tokenHash }
         if (expiresAt !== null) {
@@ -275,7 +283,10 @@ export function realtime(
         try {
           await socket.join(room(sid, role))
           const snapshot = await sessions.snapshot(socket.request, sid, role, screen)
-          if (subscriptions.get(socket) !== sub) return
+          if (subscriptions.get(socket) !== sub) {
+            if (socket.connected) ack({ ok: false, status: 409, error: 'SUPERSEDED' })
+            return
+          }
           sub.rev = Math.max(sub.rev, snapshot.rev)
           ack({ ok: true, snapshot })
         } catch (e) {
@@ -292,7 +303,20 @@ export function realtime(
     socket.on('discussion.command', async (payload, ack: Reply) => {
       if (typeof ack !== 'function') return
       const sub = subscriptions.get(socket)
-      if (!sub || sub.role === 'projector' || payload?.sid !== sub.sid) {
+      if (!sub || sub.role === 'projector') {
+        ack({ ok: false, status: 403 })
+        return
+      }
+      if (sub.expiresAt !== null && sub.expiresAt <= Date.now()) {
+        ack({ ok: false, status: 401, error: 'LOGIN_REQUIRED' })
+        evictUnauthorized(socket, sub)
+        return
+      }
+      if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+        ack({ ok: false, status: 400, error: 'INVALID_COMMAND' })
+        return
+      }
+      if (payload.sid !== sub.sid) {
         ack({ ok: false, status: 403 })
         return
       }
@@ -306,7 +330,20 @@ export function realtime(
     socket.on('command', async (payload, ack: Reply) => {
       if (typeof ack !== 'function') return
       const sub = subscriptions.get(socket)
-      if (!sub || sub.role !== 'presenter' || payload?.sid !== sub.sid) {
+      if (!sub || sub.role !== 'presenter') {
+        ack({ ok: false, status: 403 })
+        return
+      }
+      if (sub.expiresAt !== null && sub.expiresAt <= Date.now()) {
+        ack({ ok: false, status: 401, error: 'LOGIN_REQUIRED' })
+        evictUnauthorized(socket, sub)
+        return
+      }
+      if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+        ack({ ok: false, status: 400, error: 'INVALID_COMMAND' })
+        return
+      }
+      if (payload.sid !== sub.sid) {
         ack({ ok: false, status: 403 })
         return
       }
@@ -319,7 +356,20 @@ export function realtime(
     socket.on('quiz.command', async (payload, ack: Reply) => {
       if (typeof ack !== 'function') return
       const sub = subscriptions.get(socket)
-      if (!sub || sub.role === 'projector' || payload?.sid !== sub.sid) {
+      if (!sub || sub.role === 'projector') {
+        ack({ ok: false, status: 403 })
+        return
+      }
+      if (sub.expiresAt !== null && sub.expiresAt <= Date.now()) {
+        ack({ ok: false, status: 401, error: 'LOGIN_REQUIRED' })
+        evictUnauthorized(socket, sub)
+        return
+      }
+      if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+        ack({ ok: false, status: 400, error: 'INVALID_COMMAND' })
+        return
+      }
+      if (payload.sid !== sub.sid) {
         ack({ ok: false, status: 403 })
         return
       }
