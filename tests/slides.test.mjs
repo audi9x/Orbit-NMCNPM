@@ -4,6 +4,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import {
   projectSlide,
+  slideBodyText,
   SlideRenderer,
   newSlide,
   defaultSlideTextColor,
@@ -176,4 +177,39 @@ test('Canvas v3 projects image fit, round/callout shapes, and design-aware newSl
     defaultSlideTextColor({ visual: { template: 'classic', objects: [] } }),
     '#ffffff'
   )
+})
+
+test('Canvas body text excludes title objects, blank text and normalized duplicates', () => {
+  const base = {
+    schemaVersion: 3,
+    slideId: 'C-text',
+    title: 'Café',
+    layout: 'content',
+    elements: [],
+    visual: {
+      template: 'sheet',
+      theme: 'waves',
+      subject: 'Vật lý',
+      deckTitle: 'Bài giảng',
+      number: 1,
+      titleObject: 'heading',
+      objects: [
+        { id: 'heading', type: 'text', text: 'Café\ndòng tiêu đề', font: 'sans-serif', size: 3, color: '#ffffff', align: 'left', frame: { x: 5, y: 5, w: 50, h: 10 } },
+        { id: 'blank', type: 'text', text: '   ', font: 'sans-serif', size: 3, color: '#ffffff', align: 'left', frame: { x: 5, y: 20, w: 50, h: 10 } },
+        { id: 'body-a', type: 'text', text: 'e\u0301lève', font: 'sans-serif', size: 3, color: '#ffffff', align: 'left', frame: { x: 5, y: 35, w: 50, h: 10 } },
+        { id: 'body-b', type: 'text', text: 'élève', font: 'sans-serif', size: 3, color: '#ffffff', align: 'left', frame: { x: 5, y: 50, w: 50, h: 10 } },
+        { id: 'same-title', type: 'text', text: 'Cafe\u0301', font: 'sans-serif', size: 3, color: '#ffffff', align: 'left', frame: { x: 5, y: 65, w: 50, h: 10 } },
+      ],
+    },
+  }
+  assert.equal(slideBodyText(projectSlide(base)), 'élève')
+})
+
+test('Canvas projection rejects empty and control-character title object IDs', () => {
+  const base = newSlide('Bài', 'waves', 1, 'C-title', 'object')
+  for (const titleObject of ['', 'heading\u0000id'])
+    assert.throws(
+      () => projectSlide({ ...base, visual: { ...base.visual, titleObject } }),
+      /Invalid object ID/
+    )
 })

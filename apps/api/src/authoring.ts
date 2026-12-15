@@ -164,7 +164,7 @@ export async function saveWorkingContent(
   const assets = new Set(
     d.slides.flatMap((s) =>
       s.visual.objects.flatMap((o) =>
-        o.type === 'image' && assetId.test(o.asset) ? [o.asset] : []
+        o.type === 'image' && assetId.test(o.asset) ? [o.asset.toLowerCase()] : []
       )
     )
   )
@@ -294,7 +294,7 @@ export class Authoring {
       await c.query('DELETE FROM quiz_definitions d WHERE rid=ANY($1::text[]) AND NOT EXISTS(SELECT 1 FROM quiz_editions e WHERE e.qid=d.qid)',[revisions])
       const assets=await c.query(`SELECT DISTINCT s.rid,m.asset_id FROM slides s
         CROSS JOIN LATERAL jsonb_array_elements(s.visual->'objects') obj
-        JOIN presentation_media m ON m.asset_id::text=obj->>'asset' AND m.presentation_id=$2
+        JOIN presentation_media m ON m.asset_id::text=LOWER(obj->>'asset') AND m.presentation_id=$2
         WHERE s.rid=ANY($1::text[]) AND obj->>'type'='image'`,[retained,id])
       await c.query('INSERT INTO historical_slide_media SELECT asset_id,mime,bytes FROM presentation_media WHERE presentation_id=$1 AND asset_id=ANY($2::uuid[])',[id,assets.rows.map(a=>a.asset_id)])
       await c.query('INSERT INTO historical_revision_media SELECT rid,asset_id FROM jsonb_to_recordset($1::jsonb) AS a(rid text,asset_id uuid)',[JSON.stringify(assets.rows)])
@@ -393,7 +393,8 @@ export class Authoring {
         if (pending.length) {
           if (
             !Array.isArray(body.approveAI) ||
-            !isDeepStrictEqual([...body.approveAI].sort(), pending)
+            !body.approveAI.every((x: unknown) => typeof x === 'string') ||
+            !isDeepStrictEqual([...new Set(body.approveAI)].sort(), [...pending].sort())
           )
             throw new ConflictException('AI_REVIEW_REQUIRED')
         }
