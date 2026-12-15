@@ -10,6 +10,7 @@ import { randomUUID } from 'node:crypto'
 import {
   assetId,
   newSlide,
+  projectSlide,
   type CanvasObject,
   type DraftSlide,
   type IntakeWarning,
@@ -80,6 +81,9 @@ export function convertPptx(
           )
         if (
           typeof v.title !== 'string' ||
+          !v.title.trim() ||
+          v.title.length > 120 ||
+          v.title.includes('\0') ||
           !Array.isArray(v.slides) ||
           !v.slides.length ||
           v.slides.length > 100 ||
@@ -99,7 +103,19 @@ export function convertPptx(
           return { asset: m.asset, mime: m.mime, bytes }
         })
         const assets = new Set(media.map((m) => m.asset))
+        if (assets.size !== media.length) throw Error()
         const slides: DraftSlide[] = v.slides.map((vSlide: any, i: number) => {
+          if (
+            !vSlide ||
+            typeof vSlide.title !== 'string' ||
+            !vSlide.title.trim() ||
+            vSlide.title.length > 300 ||
+            vSlide.title.includes('\0') ||
+            typeof vSlide.notes !== 'string' ||
+            vSlide.notes.length > 32000 ||
+            vSlide.notes.includes('\0')
+          )
+            throw Error()
           const s = newSlide(v.title, 'geometry', i + 1, randomUUID(), randomUUID())
           s.title = vSlide.title
           s.notes = vSlide.notes
@@ -119,6 +135,7 @@ export function convertPptx(
             vSlide.objects.some((o: CanvasObject) => o.type === 'image' && !assets.has(o.asset))
           )
             throw Error()
+          projectSlide(s)
           return s
         })
         ok({ title: v.title, slides, warnings: v.warnings, media })

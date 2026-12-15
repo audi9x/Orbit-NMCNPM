@@ -87,7 +87,9 @@ def checked_package(data):
 
 
 def text(value):
-    return unicodedata.normalize("NFC", (value or "").replace("\v", "\n").strip())
+    value = re.sub(r"\r\n?|\v", "\n", value or "")
+    value = re.sub(r"[\x00-\x08\x0c\x0e-\x1f]", "", value)
+    return unicodedata.normalize("NFC", value).strip()
 
 
 def rgb(parent, palette, fallback):
@@ -311,7 +313,7 @@ def read_deck(data):
                     fill = rgb(solid,palette,palette.get("accent1","#8392B5"))
                     if solid is None:
                         note(name,"Màu theo kiểu hình được quy về màu chủ đề.")
-                    add(f,type="shape",shape="circle" if geom is not None and geom.get("prst")=="ellipse" else "box",color=fill)
+                    add(f,type="shape",shape="circle" if geom is not None and geom.get("prst")=="ellipse" else "round" if geom is not None and geom.get("prst")=="roundRect" else "box",color=fill)
                 if shape._element.find(".//"+A+"gradFill") is not None or shape._element.find(".//"+A+"ln") is not None:
                     note(name,"Viền hoặc hiệu ứng tô được giản lược.")
                 paragraphs = shape.text_frame.paragraphs
@@ -342,7 +344,9 @@ def read_deck(data):
                 if required_lines*size*1.25 > f["h"]*.5625:
                     note(name,"Văn bản có thể vượt khung nguồn. Có thể đổi cỡ chữ hoặc kéo rộng khung trong Editor.")
                 add(f,type="text",text=value,font="serif" if any(x in face.lower() for x in ("times","georgia","cambria","garamond")) else "sans-serif",
-                    size=max(.5,min(15,size)),align="center" if "CENTER" in align else "right" if "RIGHT" in align else "left",color=color)
+                    size=max(.5,min(15,size)),align="center" if "CENTER" in align else "right" if "RIGHT" in align else "left",color=color,
+                    **({"bold":True} if styles and all(s[3] for s in styles) else {}),
+                    **({"italic":True} if styles and all(s[4] for s in styles) else {}))
                 if is_title or (title_object is None and value.splitlines()[0] == title and len(value.splitlines()) == 1):
                     title_object=objects[-1]["id"]
         read_shapes(slide.shapes)

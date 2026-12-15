@@ -158,11 +158,14 @@ export function projectCanvas(
     throw Error('Invalid sheet')
   const design = getSlideDesign(v.designId)
   if (v.designId !== undefined && !design) throw Error('Unknown slide design')
+  const titleId = v.titleObject === undefined ? undefined : str(v.titleObject, 80)
+  if (titleId !== undefined && (!titleId || /[\u0000-\u001f]/.test(titleId)))
+    throw Error('Invalid object ID')
   return {
     template: 'sheet',
     ...(design ? {designId:design.id} : {}),
     ...(v.background === undefined ? {} : { background: color(v.background) }),
-    ...(v.titleObject === undefined ? {} : {titleObject:str(v.titleObject,80)}),
+    ...(titleId === undefined ? {} : { titleObject: titleId }),
     ...(v.titleSize === undefined ? {} : {titleSize:finite(v.titleSize,1,8)}),
     theme: v.theme as CoverTheme,
     subject: str(v.subject, 300),

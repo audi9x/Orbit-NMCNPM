@@ -24,10 +24,15 @@ export type SlidePublic = SlideContent &
 /** The visible teaching text shared with authoring tools, in slide order. */
 export function slideBodyText(slide: SlidePublic): string {
   const lines = slide.elements.flatMap(el => el.type === 'paragraph' ? [el.text] : el.items.map(i => i.text))
+  const titleId = slide.schemaVersion === 3 && slide.visual.template === 'sheet'
+    ? slide.visual.titleObject
+    : undefined
   if (slide.schemaVersion === 3) {
-    for (const item of slide.visual.objects) if (item.type === 'text') lines.push(item.text)
+    for (const item of slide.visual.objects)
+      if (item.type === 'text' && item.id !== titleId) lines.push(item.text)
   }
-  return [...new Set(lines.filter(t => t && t !== slide.title))].join('\n')
+  const title = slide.title.normalize('NFC').trim()
+  return [...new Set(lines.map((line) => line.normalize('NFC').trim()).filter((line) => line && line !== title))].join('\n')
 }
 function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value))

@@ -2,7 +2,9 @@
 import importlib.util
 import io
 import pathlib
+import subprocess
 import sys
+import tempfile
 import unittest
 import zipfile
 from unittest.mock import patch
@@ -23,7 +25,24 @@ def package(presentation):
     return out.getvalue()
 
 
+def rewrite_package(raw, rels_change=None, add_unsafe=False):
+    source = zipfile.ZipFile(io.BytesIO(raw))
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as target:
+        for item in source.infolist():
+            data = source.read(item.filename)
+            if item.filename.endswith(".rels") and rels_change:
+                data = rels_change(data)
+            target.writestr(item, data)
+        if add_unsafe:
+            target.writestr("../outside.xml", "unsafe")
+    return out.getvalue()
+
+
 class Conversion(unittest.TestCase):
+    def test_text_sanitizes_control_characters_and_line_breaks(self):
+        self.assertEqual(converter.text("  A\x00\r\nB\rC\vD\x1f  "), "A\nB\nC\nD")
+
     def test_master_bullet_and_explicit_paragraph(self):
         deck=Presentation()
         slide=deck.slides.add_slide(deck.slide_layouts[1])
@@ -74,6 +93,37 @@ class Conversion(unittest.TestCase):
         with self.assertRaises((zipfile.BadZipFile,converter.Issue)):
             converter.checked_package(raw[:100])
 
+    def test_rounded_rectangle_and_uniform_text_style(self):
+        deck=Presentation()
+        slide=deck.slides.add_slide(deck.slide_layouts[5])
+        slide.shapes.title.text="Định dạng"
+        shape=slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(1), Inches(2), Inches(5), Inches(2))
+        shape.fill.solid()
+        shape.text_frame.text="Chữ đậm nghiêng"
+        for run in shape.text_frame.paragraphs[0].runs:
+            run.font.bold=True
+            run.font.italic=True
+        result=converter.read_deck(package(deck))
+        self.assertTrue(any(o["type"]=="shape" and o["shape"]=="round" for o in result["slides"][0]["objects"]))
+        styled=next(o for o in result["slides"][0]["objects"] if o["type"]=="text" and o["text"]=="Chữ đậm nghiêng")
+        self.assertTrue(styled["bold"])
+        self.assertTrue(styled["italic"])
+
+    def test_external_relationship_and_unsafe_path_are_rejected(self):
+        deck=Presentation()
+        slide=deck.slides.add_slide(deck.slide_layouts[5])
+        slide.shapes.title.text="An toàn"
+        raw=package(deck)
+        def external(data):
+            relation=(b'<Relationship Id="rIdExternal" '
+                b'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" '
+                b'Target="https://example.test/image.png" TargetMode="External"/>')
+            return data.replace(b"</Relationships>", relation+b"</Relationships>")
+        with self.assertRaisesRegex(converter.Issue, "PPTX_EXTERNAL"):
+            converter.checked_package(rewrite_package(raw, rels_change=external))
+        with self.assertRaisesRegex(converter.Issue, "PPTX_UNSAFE"):
+            converter.checked_package(rewrite_package(raw, add_unsafe=True))
+
     def test_original_real_file(self):
         result=converter.read_deck(pathlib.Path(sys.argv_fixture).read_bytes())
         self.assertEqual(len(result["slides"]),3)
@@ -89,5 +139,17 @@ class Conversion(unittest.TestCase):
 
 
 if __name__=="__main__":
-    sys.argv_fixture=sys.argv.pop(1)
+    if len(sys.argv)>1:
+        sys.argv_fixture=pathlib.Path(sys.argv.pop(1)).resolve()
+    else:
+        with tempfile.TemporaryDirectory() as directory:
+            fixture=pathlib.Path(directory)/"content-deck.pptx"
+            subprocess.run([
+                sys.executable,
+                str(pathlib.Path(__file__).resolve().parent/"fixtures"/"content-deck.py"),
+                str(fixture),
+            ],check=True)
+            sys.argv_fixture=fixture
+            unittest.main(verbosity=2)
+        raise SystemExit(0)
     unittest.main(verbosity=2)

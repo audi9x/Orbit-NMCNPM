@@ -94,7 +94,7 @@ export function modify(
     }
     if(next.title!==s.title)return {...next,visual:{...next.visual,objects:next.visual.objects.map(o=>o.id===titleId?{...item,text:next.title}:o)}}
     const prior=s.visual.objects.find(o=>o.id===titleId)
-    return prior?.type==='text'&&prior.text!==item.text?{...next,title:item.text.trim().split('\n')[0].slice(0,300)||s.title}:next
+    return prior?.type==='text'&&prior.text!==item.text?{...next,title:item.text.trim().split('\n')[0].trim().slice(0,300)||s.title}:next
   }) }
 }
 export function objectChange(
@@ -472,7 +472,9 @@ export function applySlideDesign(
   if (!designId) {
     const titleObjId = base.visual.titleObject
     const titleObj = titleObjId ? base.visual.objects.find((o) => o.id === titleObjId) : undefined
-    const nextTitle = titleObj?.type === 'text' && titleObj.text.trim() ? titleObj.text.trim() : base.title
+    const nextTitle = titleObj?.type === 'text' && titleObj.text.trim()
+      ? titleObj.text.trim().split('\n')[0].trim().slice(0, 300) || base.title
+      : base.title
     const { designId: _d, background: _b, titleObject: _t, ...restVisual } = base.visual
     const objects = base.visual.objects
       .filter((o) => o.id !== titleObjId)
@@ -507,6 +509,7 @@ export function applySlideDesign(
   )
   const hasValidTitle = titleObject && objects.some((o) => o.id === titleObject && o.type === 'text')
   if (!hasValidTitle) {
+    titleObject = undefined
     const matching = objects.find(
       (o) => o.type === 'text' && o.text.trim().normalize('NFC') === base.title.trim().normalize('NFC')
     )
@@ -536,10 +539,11 @@ export function applySlideDesign(
       ].slice(0, 150)
     }
   }
+  const { titleObject: _oldTitle, ...restVisual } = base.visual
   return {
     ...base,
     visual: {
-      ...base.visual,
+      ...restVisual,
       theme: design.theme,
       designId: design.id,
       background: design.background,
@@ -847,13 +851,21 @@ export function applyPedagogicalLayout(
     ]
   }
 
+  const foreground = rebuilt
+    .filter((o) => !nonCalloutShapes.some((shape) => shape.id === o.id))
+    .slice(0, 150)
+  const backgroundShapes = nonCalloutShapes.slice(0, Math.max(0, 150 - foreground.length))
+  const objects = [...backgroundShapes, ...foreground]
+  const { titleObject: _oldTitle, ...restVisual } = base.visual
   return {
     ...base,
     layout: nextLayout,
     visual: {
-      ...base.visual,
-      ...(needsCanvasTitle && titleObjId ? { titleObject: titleObjId } : {}),
-      objects: rebuilt.slice(0, 150),
+      ...restVisual,
+      ...(needsCanvasTitle && titleObjId && objects.some((o) => o.id === titleObjId)
+        ? { titleObject: titleObjId }
+        : {}),
+      objects,
     },
   }
 }
