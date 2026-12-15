@@ -69,3 +69,69 @@ test('XLSX bảo toàn ô text và mặt nạ 0, báo công thức và mã số 
   assert.ok(r.rows.slice(3).every((x) => x.errors.length))
   await assert.rejects(read('not an xlsx', 'xlsx'))
 })
+test('XLSX báo dữ liệu ngoài cột tiêu đề và bỏ qua cột phụ có tiêu đề', async () => {
+  const book = new Excel.Workbook(),
+    sheet = book.addWorksheet('Lớp')
+  sheet.addRows([
+    ['STT', 'MSSV', 'Họ tên'],
+    [1, '001', 'An'],
+    [2, '002', 'Bình', 'thừa'],
+    [3, '003', 'Chi', null, '  '],
+    [4, '004', 'Dũng', null, 5],
+    [5, '005', 'Em'],
+  ])
+  sheet.mergeCells('C6:D6')
+  const r = await read(await book.xlsx.writeBuffer(), 'xlsx')
+  assert.deepEqual(r.issues, [])
+  assert.deepEqual(
+    r.rows.map((x) => [x.line, x.code, x.errors]),
+    [
+      [2, '001', []],
+      [3, '002', ['Dữ liệu nằm ngoài các cột có tiêu đề.']],
+      [4, '003', []],
+      [5, '004', ['Dữ liệu nằm ngoài các cột có tiêu đề.']],
+      [6, '005', []],
+    ]
+  )
+})
+test('XLSX đọc email hyperlink mailto dạng chuỗi và richText', async () => {
+  const book = new Excel.Workbook(),
+    sheet = book.addWorksheet('Lớp')
+  sheet.addRows([
+    ['MSSV', 'Họ tên', 'Email'],
+    ['001', 'An', { text: 'an@example.com', hyperlink: 'mailto:an@example.com' }],
+    [
+      '002',
+      'Bình',
+      {
+        text: { richText: [{ text: 'binh@' }, { font: { bold: true }, text: 'example.com' }] },
+        hyperlink: 'mailto:binh@example.com',
+      },
+    ],
+  ])
+  const r = await read(await book.xlsx.writeBuffer(), 'xlsx')
+  assert.deepEqual(
+    r.rows.map((x) => [x.given.email, x.errors]),
+    [
+      ['an@example.com', []],
+      ['binh@example.com', []],
+    ]
+  )
+})
+test('CSV UTF-16BE có BOM, chuẩn hóa NFC cho MSSV và từ chối khoảng trắng dư', async () => {
+  const utf16be = await read(Buffer.from('\uFEFFMSSV,Họ tên\n0001,Diễm\n', 'utf16le').swap16())
+  assert.deepEqual(
+    utf16be.rows.map((r) => [r.code, r.given.name, r.errors]),
+    [['0001', 'Diễm', []]]
+  )
+  const { rows } = await read(
+    'MSSV,Họ tên\n' + 'Ấn01'.normalize('NFD') + ',An\nẤn02,Bình\nẤn01,Chi\n Ấn03,Dũng\nẤn04 ,Hà\n'
+  )
+  assert.deepEqual(
+    rows.map((r) => r.code),
+    ['Ấn01', 'Ấn02', 'Ấn01', ' Ấn03', 'Ấn04 ']
+  )
+  assert.ok([rows[0], rows[2]].every((r) => r.errors.some((x) => x.includes('Trùng'))))
+  assert.deepEqual(rows[1].errors, [])
+  assert.ok(rows.slice(3).every((r) => r.errors.some((x) => x.startsWith('MSSV'))))
+})
