@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { designedSlide, DesignArtwork, outlineBody, projectSlide, SlideRenderer, slideDesigns, withOutline } from '@classroom/slides'
-import { aiInput, generateSlides } from '../apps/api/dist/gemini.js'
+import { aiInput, generateQuiz, generateSlideAssist, generateSlides, slideAiInput } from '../apps/api/dist/gemini.js'
 
 test('Sáu mẫu dùng cùng màu và họa tiết cho thumbnail, Canvas và dữ liệu lưu', () => {
   const backgrounds = new Set()
@@ -124,4 +124,98 @@ test('FR-02 đối chiếu số slide thực nhận với yêu cầu hoặc mặ
   countRequest = {quote:'cần bốn trang', count:4}
   await assert.rejects(generate(ambiguous), /AI_INVALID_OUTPUT/)
   assert.equal(provider.mock.callCount(), before + 4)
+})
+
+function mockGemini(t, fetch) {
+  for (const key of ['GEMINI_API_KEY', 'GEMINI_MODEL']) {
+    const previous = process.env[key]
+    process.env[key] = 'isolated'
+    t.after(() => {
+      if (previous === undefined) delete process.env[key]
+      else process.env[key] = previous
+    })
+  }
+  return t.mock.method(global, 'fetch', fetch)
+}
+
+function geminiResponse(output, extraParts = []) {
+  return Response.json({ candidates: [{
+    finishReason: 'STOP',
+    content: { parts: [...extraParts, { text: JSON.stringify(output) }] },
+  }] })
+}
+
+test('aiInput kiểm tra chế độ, số slide, ngôn ngữ, phong cách và mẫu', () => {
+  const topic = { mode: 'topic', topic: '  A\u0301nh sáng ', audience: 'Lớp 4', objective: 'Quan sát', count: 2 }
+  const source = { mode: 'source', source: '  Văn bản nguồn  ', count: 20, language: 'en', style: 'rút gọn', templateId: 'academic' }
+  assert.deepEqual(aiInput(topic), {
+    mode: 'topic', topic: 'Ánh sáng', audience: 'Lớp 4', objective: 'Quan sát', source: '', instructions: '',
+    count: 2, language: 'vi', style: 'giải thích',
+  })
+  assert.deepEqual(aiInput(source), { ...source, source: 'Văn bản nguồn', topic: '', audience: '', objective: '', instructions: '' })
+  assert.equal(aiInput({ ...topic, style: 'gợi ý ghi chú' }).style, 'gợi ý ghi chú')
+  for (const input of [topic, source]) {
+    for (const changes of [{ count: 1 }, { count: 21 }, { count: 2.5 }, { count: '2' }, { language: 'fr' },
+      { style: 'invalid' }, { templateId: 'missing' }, { instructions: '\u0001' }])
+      assert.throws(() => aiInput({ ...input, ...changes }), /AI_INPUT/)
+    assert.throws(() => aiInput(Object.assign([], input)), /AI_INPUT/)
+  }
+  for (const value of [null, undefined, 1, 'topic', { ...topic, audience: '' }, { ...source, source: ' ' }])
+    assert.throws(() => aiInput(value), /AI_INPUT/)
+})
+
+test('slideAiInput và generateSlideAssist xử lý notes, shorten và rewrite', async (t) => {
+  const slide = { title: 'Quan sát', points: ['Đo', 'Ghi lại'], notes: 'Ví dụ' }
+  const provider = mockGemini(t, async () => geminiResponse({ slideEdit: slide }))
+  for (const action of ['notes', 'shorten', 'rewrite']) {
+    const input = slideAiInput({ action, title: '  Quan sát  ', body: '  Văn bản  ' })
+    assert.deepEqual(input, { action, title: 'Quan sát', body: 'Văn bản', notes: '', instruction: '' })
+    assert.deepEqual(await generateSlideAssist(input), { action, ...slide, body: '• Đo\n• Ghi lại' })
+    const payload = JSON.parse(provider.mock.calls.at(-1).arguments[1].body)
+    assert.deepEqual(JSON.parse(payload.contents[0].parts[0].text), input)
+    assert.deepEqual(payload.generationConfig.responseJsonSchema.required, ['slideEdit'])
+  }
+  for (const value of [{ action: 'translate', title: 'A' }, { action: 'notes' }, { action: 'rewrite', body: 'A\u001f' }])
+    assert.throws(() => slideAiInput(value), /AI_INPUT/)
+})
+
+test('Gemini bỏ qua phần suy luận và từ chối phản hồi quá lớn hoặc có URI nguy hiểm', async (t) => {
+  const input = slideAiInput({ action: 'notes', title: 'Quan sát' })
+  const slideEdit = { title: 'Quan sát', points: ['Đo'], notes: 'Ví dụ' }
+  let response = geminiResponse({ slideEdit }, [{ thought: true, text: 'Not JSON' }])
+  mockGemini(t, async () => response)
+  assert.equal((await generateSlideAssist(input)).notes, 'Ví dụ')
+  response = geminiResponse({ slideEdit: { ...slideEdit, notes: 'x'.repeat(512 * 1024) } })
+  await assert.rejects(generateSlideAssist(input), /AI_INVALID_OUTPUT/)
+  response = geminiResponse({ slideEdit: { ...slideEdit, notes: 'javascript:alert(1)' } })
+  await assert.rejects(generateSlideAssist(input), /AI_INVALID_OUTPUT/)
+})
+
+test('Gemini trả INTAKE_CANCELLED khi hủy yêu cầu đang chạy', async (t) => {
+  mockGemini(t, async (_, { signal }) => new Promise((resolve, reject) => {
+    signal.addEventListener('abort', () => reject(signal.reason), { once: true })
+  }))
+  const controller = new AbortController()
+  const result = generateSlideAssist(slideAiInput({ action: 'notes', title: 'Quan sát' }), controller.signal)
+  controller.abort()
+  await assert.rejects(result, /INTAKE_CANCELLED/)
+})
+
+test('generateQuiz kiểm tra nguồn, số câu và avoidStems trước khi chấp nhận kết quả', async (t) => {
+  const sources = [{ id: 'slide-a', title: 'Ánh sáng', text: 'Quan sát ánh sáng' }]
+  const question = { stem: '  Ánh sáng là gì? ', options: ['A', 'B'], correct: 0, explanation: 'Xem slide', sources: [1] }
+  let output = { title: 'Ánh sáng', questions: [question] }
+  const provider = mockGemini(t, async () => geminiResponse(output))
+  for (const invalidSources of [null, {}, []]) await assert.rejects(generateQuiz(invalidSources, 1), /AI_INPUT/)
+  for (const count of [0, 11, 1.5, NaN, '1']) await assert.rejects(generateQuiz(sources, count), /AI_INPUT/)
+  assert.equal(provider.mock.callCount(), 0)
+
+  await assert.rejects(generateQuiz(sources, 1, undefined, { avoidStems: ['  A\u0301NH SÁNG LÀ GÌ?  '] }), /AI_INVALID_OUTPUT/)
+  const draft = await generateQuiz(sources, 1)
+  assert.equal(draft.questions[0].stem, 'Ánh sáng là gì?')
+  assert.deepEqual(draft.questions[0].sources, ['slide-a'])
+  output = { ...output, questions: [{ ...question, sources: [2] }] }
+  await assert.rejects(generateQuiz(sources, 1), /AI_INVALID_OUTPUT/)
+  output = { ...output, questions: Array.from({ length: 10 }, () => question) }
+  assert.equal((await generateQuiz(sources, 10)).questions.length, 10)
 })

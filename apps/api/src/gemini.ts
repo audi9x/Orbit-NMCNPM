@@ -36,9 +36,8 @@ function plain(value: unknown, max: number, required = false): string {
   return text
 }
 export function aiInput(v: any) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) throw new BadRequestException('AI_INPUT')
   if (
-    v &&
-    typeof v === 'object' &&
     (v.mode === undefined || v.mode === 'instruction') &&
     ('instruction' in v || 'templateId' in v)
   ) {
@@ -51,10 +50,9 @@ export function aiInput(v: any) {
     }
   }
   // Structured topic and curriculum/long-text paste modes, optionally styled with a design template.
-  const language = v?.language ?? 'vi'
-  const style = v?.style ?? 'giải thích'
+  const language = v.language ?? 'vi'
+  const style = v.style ?? 'giải thích'
   if (
-    !v ||
     !['topic', 'source'].includes(v.mode) ||
     !Number.isInteger(v.count) ||
     v.count < 2 ||
@@ -416,6 +414,8 @@ export async function generateQuiz(
   cancel?: AbortSignal,
   options?: { avoidStems?: string[]; baseTitle?: string }
 ): Promise<QuizDefinition> {
+  if (!Array.isArray(sources) || !sources.length || !Number.isSafeInteger(count) || count < 1 || count > 10)
+    throw new BadRequestException('AI_INPUT')
   const item = {
     type: 'object', additionalProperties: false,
     required: ['stem','options','correct','explanation','sources'],
@@ -449,6 +449,7 @@ export async function generateQuiz(
   keys(out,['title','questions'])
   const title = safeText(out.title,160)
   if (!Array.isArray(out.questions) || out.questions.length !== count) invalid()
+  const forbiddenStems = new Set((avoidStems ?? []).map((s) => s.trim().normalize('NFC').toLocaleLowerCase('vi')).filter(Boolean))
   const questions = out.questions.map((q: any) => {
     keys(q,['stem','options','correct','explanation','sources'])
     if (!Array.isArray(q.options) || q.options.length < 2 || q.options.length > 4 || !Number.isInteger(q.correct) ||
@@ -456,7 +457,9 @@ export async function generateQuiz(
       q.sources.some((n: unknown) => typeof n !== 'number' || !Number.isInteger(n) || n < 1 || n > sources.length)) invalid()
     const parsedOptions = q.options.map((o: unknown) => safeText(o,500))
     if (new Set(parsedOptions.map((o:string)=>o.toLocaleLowerCase('vi'))).size !== parsedOptions.length) invalid()
-    return {id:randomUUID(), stem:safeText(q.stem,1000), options: parsedOptions, correct:q.correct,
+    const stem = safeText(q.stem, 1000)
+    if (forbiddenStems.has(stem.toLocaleLowerCase('vi'))) invalid()
+    return {id:randomUUID(), stem, options: parsedOptions, correct:q.correct,
       explanation:safeText(q.explanation,1500), points:1,
       sources:[...new Set<string>(q.sources.map((n:number)=>sources[n-1].id))]}
   })
