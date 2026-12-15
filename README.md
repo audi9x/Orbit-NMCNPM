@@ -2,7 +2,7 @@
 
 Orbit là nền tảng trình chiếu và tương tác lớp học theo thời gian thực dành cho học phần Nhập môn Công nghệ Phần mềm. Hệ thống kết nối quá trình soạn bài giảng (Editor, Gemini AI, nhập PowerPoint) với buổi dạy trực tiếp trên ba giao diện tách biệt theo vai trò: **Presenter** (laptop giảng viên), **Projector** (màn chiếu lớp học) và **Student / Guest** (trình duyệt trên điện thoại hoặc máy tính của người học).
 
-Tài liệu thiết kế kỹ thuật: [Đặc tả yêu cầu phần mềm (SRS)](docs/01-SRS.md) · [Kiến trúc kỹ thuật và đánh giá tái sử dụng](docs/02-Technical-Architecture-and-Reuse-Assessment.md) · [Danh mục sơ đồ hệ thống](docs/diagrams/DESIGN-GUIDELINES.md)
+Tài liệu thiết kế kỹ thuật: [Đặc tả yêu cầu phần mềm (SRS)](docs/01-SRS.md) · [Kiến trúc kỹ thuật và đánh giá tái sử dụng](docs/02-Technical-Architecture-and-Reuse-Assessment.md) · [Danh mục sơ đồ hệ thống](docs/diagrams/DESIGN-GUIDELINES.md) · [Hướng dẫn sử dụng lớp học](docs/USER-GUIDE.md)
 
 ## Tính năng chính
 
