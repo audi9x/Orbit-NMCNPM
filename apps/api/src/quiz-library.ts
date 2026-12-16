@@ -18,9 +18,9 @@ export function invalid(code = 'INVALID_QUIZ'): never {
   throw new BadRequestException(code)
 }
 export function shortText(x: unknown, max: number) {
-  if (typeof x !== 'string') return invalid()
+  if (typeof x !== 'string' || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(x)) return invalid()
   const s = x.trim().normalize('NFC')
-  if (s.length > max || s.includes('\0')) return invalid()
+  if (s.length > max) return invalid()
   return s
 }
 export function integer(x: unknown, min: number, max: number) {
@@ -36,6 +36,7 @@ export function validateQuiz(questions: QuizQuestion[], title: string) {
         !q.stem ||
         !q.explanation ||
         !q.sources.length ||
+        !Number.isSafeInteger(q.points) || q.points < 1 || q.points > 1000 ||
         q.options.length < 2 ||
         q.options.length > 4 ||
         q.correct === null ||
@@ -55,9 +56,11 @@ export async function editionQuestions(c: PoolClient, eid: string): Promise<Quiz
     )
   ).rows
 }
-function question(x: any): QuizQuestion {
+export function parseQuizQuestion(x: any): QuizQuestion {
   if (
     !x ||
+    typeof x !== 'object' ||
+    Array.isArray(x) ||
     !Array.isArray(x.sources) ||
     x.sources.length > 50 ||
     !Array.isArray(x.options) ||
@@ -241,7 +244,7 @@ export class QuizLibraryService {
       expected = integer(input.expectedVersion, 0, 1000000),
       title = shortText(input.title, 160),
       seconds = integer(input.seconds, 0, 86400),
-      questions: QuizQuestion[] = input.questions.map(question)
+      questions: QuizQuestion[] = input.questions.map(parseQuizQuestion)
     if (!title || new Set(questions.map((q) => q.id)).size !== questions.length) invalid()
     if (input.approve) validateQuiz(questions, title)
     const digest = hash(

@@ -34,8 +34,9 @@ const fields: Record<string, string[]> = {
   submit: ['run', 'answers'],
 }
 type Choice = { question: string; choice: number }
-function parse(input: any) {
-  if (!input || typeof input.kind !== 'string' || !Object.hasOwn(fields, input.kind))
+export function parseQuizCommand(input: any) {
+  if (!input || typeof input !== 'object' || Array.isArray(input) ||
+    typeof input.kind !== 'string' || !Object.hasOwn(fields, input.kind))
     return invalid()
   if (Object.keys(input).some((k) => !['requestId', 'kind', ...fields[input.kind]].includes(k)))
     return invalid()
@@ -44,6 +45,7 @@ function parse(input: any) {
     const v = input[field]
     if (['qid', 'participant', 'run'].includes(field)) {
       if (field === 'run' && input.kind === 'scene' && ['slide', 'qr'].includes(input.mode)) {
+        if (v !== undefined && v !== null) uuid(v)
         cmd.run = null
         continue
       }
@@ -57,7 +59,8 @@ function parse(input: any) {
     } else if (field === 'answers') {
       if (!Array.isArray(v) || v.length < 1 || v.length > 40) invalid()
       const answers: Choice[] = v.map((a) => {
-        if (!a || Object.keys(a).some((k) => !['question', 'choice'].includes(k))) invalid()
+        if (!a || typeof a !== 'object' || Array.isArray(a) ||
+          Object.keys(a).some((k) => !['question', 'choice'].includes(k))) invalid()
         return { question: uuid(a.question).toLowerCase(), choice: integer(a.choice, 0, 3) }
       })
       if (new Set(answers.map((a) => a.question)).size !== answers.length) invalid()
@@ -117,7 +120,7 @@ export class QuizLive implements OnModuleInit, OnModuleDestroy {
     return !!due.rowCount
   }
   async command(req: IncomingMessage, sid: string, role: 'presenter' | 'guest', input: unknown) {
-    const { cmd, key } = parse(input)
+    const { cmd, key } = parseQuizCommand(input)
     if ((role === 'guest') !== ['begin', 'submit'].includes(cmd.kind))
       throw new ForbiddenException()
     const digest = hash(JSON.stringify(cmd)),
