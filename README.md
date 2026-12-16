@@ -12,6 +12,23 @@ Tài liệu thiết kế kỹ thuật: [Đặc tả yêu cầu phần mềm (SRS
 - **Tương tác trực tiếp và Quiz:** Hỏi đáp công khai hoặc hỏi riêng giảng viên, thả biểu cảm (Reactions), điều phối trọn vòng đời câu hỏi trắc nghiệm (soạn/duyệt, mở, đóng, công bố đáp án, bảng xếp hạng điểm thưởng tốc độ) và xuất báo cáo kết quả phiên học ra tệp Excel 6 trang tính.
 - **Tạo nháp bằng Gemini và nhập PowerPoint:** Sinh bộ slide hoặc câu hỏi Quiz có cấu trúc qua Gemini REST API (`generateContent` structured output) và chuyển đổi tệp `.pptx` sang đối tượng Canvas thông qua quy trình xem trước rồi giảng viên xác nhận.
 
+## Giao diện sản phẩm
+
+| Tổng quan thư viện bài giảng | Quản lý lớp học & danh sách sinh viên |
+|---|---|
+| ![Tổng quan thư viện bài giảng](docs/images/01-overview-dashboard.png) | ![Quản lý lớp học và danh sách sinh viên](docs/images/02-class-management.png) |
+| Không gian quản lý bài giảng (`Đã lưu` / `Chưa lưu`), khởi tạo nhanh từ trang trắng, văn bản giáo trình, Gemini AI hoặc tệp PowerPoint `.pptx`. | Quản lý danh mục lớp học và nhập danh sách sinh viên từ Excel/CSV kèm bước xem trước đối chiếu dữ liệu. |
+
+| Bàn điều khiển trình chiếu (Presenter Console) | Tương tác trực tiếp (Chat, Hỏi riêng & Pulse) |
+|---|---|
+| ![Giao diện trình chiếu bài giảng](docs/images/03-live-presentation.png) | ![Giao diện tương tác trong lớp học](docs/images/04-classroom-interaction.png) |
+| Đồng bộ thời gian thực với màn chiếu Projector và thiết bị người học, tách biệt dàn ý, ghi chú riêng của giảng viên và danh sách người tham dự. | Thanh chỉ báo cảm xúc lớp học trực tiếp (*Classroom Pulse*), ghim thảo luận trong *Chat phòng* và kênh *Hỏi riêng* bảo mật. |
+
+| Câu hỏi trắc nghiệm (Live Quiz) & Xếp hạng | Biên tập nội dung (Slide Editor 2.0 & AI) |
+|---|---|
+| ![Giao diện câu hỏi Quiz và bảng xếp hạng](docs/images/05-live-quiz.png) | ![Giao diện biên tập nội dung Slide Editor](docs/images/06-content-editor.png) |
+| Thống kê trực tiếp tỷ lệ chọn từng phương án A/B/C/D, bảng xếp hạng theo điểm và tốc độ làm bài, hỗ trợ xuất báo cáo Excel 6 trang tính. | Trình soạn thảo trực quan tỷ lệ 16:9 với mẫu thiết kế theo chủ đề, bố cục nhanh, trợ lý AI từng slide và quản lý ghi chú diễn giả. |
+
 ## Yêu cầu môi trường
 
 - **Node.js** `>= 24.19.0` (dòng LTS 24) và **npm**
@@ -89,7 +106,7 @@ Lệnh `npm test` biên dịch toàn bộ workspace, khởi tạo cụm PostgreS
 Chạy nhanh nhóm kiểm thử đơn vị (sau khi đã chạy `npm run build`):
 
 ```powershell
-node --test tests/slides.test.mjs tests/quiz-ranking.test.mjs tests/roster-import.test.mjs tests/ai-templates.test.mjs tests/authoring-model.test.mjs
+node --test tests/slides.test.mjs tests/authoring-model.test.mjs tests/identity-guards.test.mjs tests/session-contracts.test.mjs tests/realtime-gateway.test.mjs tests/ai-templates.test.mjs tests/quiz-validation.test.mjs tests/quiz-ranking.test.mjs tests/roster-import.test.mjs tests/excel-export.test.mjs
 ```
 
 ## Biến môi trường
@@ -120,4 +137,5 @@ Tệp mẫu `.env.example` cung cấp cấu hình mặc định an toàn trên l
 | `db/` | Bộ chạy migration có kiểm tra checksum (`db/migrate.mjs`), 12 tệp SQL trong `db/migrations/`, script seed DEV và dữ liệu bài giảng mẫu. |
 | `scripts/` | Công cụ khởi tạo môi trường local (`setup-local.mjs`, `local.mjs`, `database.mjs`), worker Python chuyển đổi PowerPoint (`scripts/pptx/`) và trình điều phối kiểm thử (`verify.mjs`). |
 | `tests/` | Bộ kiểm thử đơn vị, kiểm thử tích hợp API/Socket.IO, kiểm thử phục hồi phiên, kiểm thử Python PPTX và kiểm thử trình duyệt Playwright. |
-| `docs/` | Đặc tả yêu cầu phần mềm (`01-SRS.md`), tài liệu kiến trúc kỹ thuật (`02-Technical-Architecture-and-Reuse-Assessment.md`) và bộ sơ đồ thiết kế (`docs/diagrams/`). |
+| `docs/` | Đặc tả yêu cầu phần mềm (`01-SRS.md`), kiến trúc kỹ thuật (`02-Technical-Architecture-and-Reuse-Assessment.md`), hướng dẫn vận hành (`USER-GUIDE.md`), ảnh minh họa giao diện (`docs/images/`) và bộ sơ đồ thiết kế (`docs/diagrams/`). |
+| `specs/` | Hồ sơ đặc tả nghiệp vụ, kế hoạch triển khai, hợp đồng kỹ thuật và biên bản kiểm chứng theo từng lát cắt tính năng (`001`–`009`). |
