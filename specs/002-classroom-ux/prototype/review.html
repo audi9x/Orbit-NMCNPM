@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Duyệt thiết kế · Task 05.1</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="layout.css" />
+    <style>
+      .review {
+        max-width: 1250px;
+        margin: auto;
+        padding: 36px 24px;
+      }
+      .review h1 {
+        margin: 8px 0 14px;
+      }
+      .review > p {
+        max-width: 78ch;
+        color: var(--muted);
+      }
+      .review-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+        gap: 14px;
+        margin: 24px 0;
+      }
+      .review-grid article {
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .review-grid article div {
+        display: flex;
+        gap: 12px;
+        padding: 3px 5px;
+      }
+      .review-grid a,
+      .review footer a {
+        font-size: 13px;
+      }
+      .review-grid img {
+        display: block;
+        width: 100%;
+        height: 145px;
+        object-fit: contain;
+        background: #e6e4ef;
+        border-radius: 9px;
+      }
+      .review-grid h2 {
+        font-size: 16px;
+        padding: 0 5px;
+      }
+      .review footer {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 12px 0;
+      }
+      .review-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        margin: 16px 0 24px;
+      }
+      .review-grid h3 {
+        font-size: 16px;
+        padding: 0 5px;
+      }
+      .review footer {
+        margin-bottom: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="review">
+      <p class="crumb">Task 05.1 · Duyệt UX/UI</p>
+      <h1>Studio giảng dạy tương tác</h1>
+      <p>
+        Bắt đầu bằng Login điền sẵn hoặc mở trực tiếp thư viện. Khi chạy tiết học, dùng các tab cùng trình duyệt và cùng địa chỉ máy chủ để Presenter, Guest và Projector nhận chung trạng thái mô phỏng.
+      </p>
+      <nav class="review-nav" aria-label="Nhóm mockup">
+        <a data-walkthrough href="./?view=login">Dạy thử từ Login ↗</a><a data-walkthrough href="./?view=dashboard">Mở Dashboard ↗</a><a href="#group-0">Giảng viên</a><a href="#group-1">Guest Desktop</a><a href="#group-2">Guest Mobile</a><a href="#group-3">Projector</a>
+      </nav>
+      <div id="catalog"></div>
+      <h2>Tình huống gián đoạn</h2>
+      <footer>
+        <a href="./?state=loading">Đang tải</a><a href="./?state=error">Lỗi vào phòng</a
+        ><a href="./?view=dashboard&state=empty">Thư viện trống</a><a href="./?state=offline">Mất kết nối</a
+        ><a href="./?state=ended">Phiên đã kết thúc</a>
+        <a href="./?view=dashboard&state=loading">Thư viện đang tải</a><a href="./?view=dashboard&state=error">Lỗi tải thư viện</a><a href="./?view=members&list=loading">Đang tải thành viên</a
+        ><a href="./?view=members&list=empty">Danh sách trống</a
+        ><a href="./?view=members&state=offline">Danh sách mất kết nối</a>
+      </footer>
+      <button class="btn" id="reset">Khôi phục dữ liệu mẫu</button>
+    </main>
+    <script type="module">
+      import { groups, scenarios, previewLink } from './scenarios.mjs'
+      import { prefix } from './model.js'
+      import { publicOrigin } from '/preview-origin.js'
+      if (publicOrigin) document.querySelectorAll('[data-walkthrough]').forEach(link => {
+        link.href = new URL(link.getAttribute('href'), publicOrigin + '/').href
+      })
+      const catalog = document.getElementById('catalog')
+      for (const [i, group] of groups.entries()) {
+        const section = document.createElement('section')
+        section.id = 'group-' + i
+        section.innerHTML = `<h2>${group}</h2><div class="review-grid">${scenarios
+          .filter((s) => s.group === group)
+          .map((s) => {
+            const url = publicOrigin ? new URL(previewLink(s), publicOrigin + '/').href : previewLink(s),
+              png = '/captures/' + s.id + '.png'
+            return `<article class="glass"><a href="${url}"><img loading="lazy" src="${png}" alt="${s.title}"></a><h3>${s.title}</h3>
+      <div><a href="${url}">Mở mockup ↗</a><a href="${png}">Ảnh ${s.size.join(' × ')}</a></div></article>`
+          })
+          .join('')}</div>`
+        catalog.append(section)
+      }
+      document.getElementById('reset').onclick = () => {
+        if (!confirm('Khôi phục các tình huống mẫu của trình duyệt này?')) return
+        for (const storage of [localStorage, sessionStorage]) {
+          Object.keys(storage)
+            .filter((k) => k.startsWith(prefix))
+            .forEach((k) => storage.removeItem(k))
+        }
+        location.reload()
+      }
+    </script>
+  </body>
+</html>
