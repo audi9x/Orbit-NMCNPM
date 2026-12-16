@@ -17,17 +17,17 @@ Tài liệu thiết kế kỹ thuật: [Đặc tả yêu cầu phần mềm (SRS
 | Tổng quan thư viện bài giảng | Quản lý lớp học & danh sách sinh viên |
 |---|---|
 | ![Tổng quan thư viện bài giảng](docs/images/01-overview-dashboard.png) | ![Quản lý lớp học và danh sách sinh viên](docs/images/02-class-management.png) |
-| Không gian quản lý bài giảng (`Đã lưu` / `Chưa lưu`), khởi tạo nhanh từ trang trắng, văn bản giáo trình, Gemini AI hoặc tệp PowerPoint `.pptx`. | Quản lý danh mục lớp học và nhập danh sách sinh viên từ Excel/CSV kèm bước xem trước đối chiếu dữ liệu. |
+| Thư viện bài giảng đa chủ đề ở bố cục rộng với hình thu nhỏ trực quan, khởi tạo nhanh từ trang trắng, văn bản giáo trình, Gemini AI hoặc tệp PowerPoint `.pptx`. | Quản lý danh sách lớp học và nhập sinh viên từ Excel/CSV kèm bước xem trước đối chiếu dữ liệu, bảo toàn chữ số `0` đứng đầu `MSSV`. |
 
 | Bàn điều khiển trình chiếu (Presenter Console) | Tương tác trực tiếp (Chat, Hỏi riêng & Pulse) |
 |---|---|
 | ![Giao diện trình chiếu bài giảng](docs/images/03-live-presentation.png) | ![Giao diện tương tác trong lớp học](docs/images/04-classroom-interaction.png) |
 | Đồng bộ thời gian thực với màn chiếu Projector và thiết bị người học, tách biệt dàn ý, ghi chú riêng của giảng viên và danh sách người tham dự. | Thanh chỉ báo cảm xúc lớp học trực tiếp (*Classroom Pulse*), ghim thảo luận trong *Chat phòng* và kênh *Hỏi riêng* bảo mật. |
 
-| Câu hỏi trắc nghiệm (Live Quiz) & Xếp hạng | Biên tập nội dung (Slide Editor 2.0 & AI) |
+| Thống kê câu hỏi Quiz & Bảng xếp hạng | Biên tập nội dung (Slide Editor 2.0 & AI) |
 |---|---|
 | ![Giao diện câu hỏi Quiz và bảng xếp hạng](docs/images/05-live-quiz.png) | ![Giao diện biên tập nội dung Slide Editor](docs/images/06-content-editor.png) |
-| Thống kê trực tiếp tỷ lệ chọn từng phương án A/B/C/D, bảng xếp hạng theo điểm và tốc độ làm bài, hỗ trợ xuất báo cáo Excel 6 trang tính. | Trình soạn thảo trực quan tỷ lệ 16:9 với mẫu thiết kế theo chủ đề, bố cục nhanh, trợ lý AI từng slide và quản lý ghi chú diễn giả. |
+| Phân tích chi tiết tỷ lệ chọn từng phương án A/B/C/D, giải thích đáp án, bảng xếp hạng theo điểm và tốc độ nộp bài, hỗ trợ xuất báo cáo Excel 6 trang tính. | Trình soạn thảo trực quan tỷ lệ 16:9 với 8 tay nắm kéo giãn, thanh định dạng ngữ cảnh nổi, mẫu thiết kế học thuật, bố cục nhanh và trợ lý AI từng slide. |
 
 ## Yêu cầu môi trường
 
