@@ -107,7 +107,10 @@ function excelValue(cell, key) {
   if (v == null) return ''
   if (typeof v === 'string') return v
   if (v.richText) return v.richText.map((x) => x.text).join('')
-  if (v.hyperlink && typeof v.text === 'string' && key === 'email') return v.text
+  if (v.hyperlink && key === 'email') {
+    if (typeof v.text === 'string') return v.text
+    if (Array.isArray(v.text?.richText)) return v.text.richText.map((x) => x.text).join('')
+  }
   if (typeof v === 'number' && key === 'code') {
     if (!Number.isSafeInteger(v) || v < 0 || String(v).length > 15)
       throw Error('MSSV số không bảo toàn chính xác. Lưu ô dưới dạng văn bản.')
@@ -135,7 +138,14 @@ async function xlsxRows(bytes) {
       cells = []
     for (let i = 1; i <= row.cellCount; i++) {
       try {
-        cells.push(!keys || keys[i - 1] ? excelValue(row.getCell(i), keys?.[i - 1]) : '')
+        const cell = row.getCell(i)
+        cells.push(
+          !keys || keys[i - 1]
+            ? excelValue(cell, keys?.[i - 1])
+            : i > keys.length && cell.value != null && cell.type !== Excel.ValueType.Merge
+              ? String(cell.text ?? cell.value).trim()
+              : ''
+        )
       } catch (e) {
         cells.push('')
         errors.push('Cột ' + i + ': ' + e.message)
@@ -169,7 +179,7 @@ async function readRosterFile(bytes, format) {
     keys.forEach((k, i) => {
       if (k) fields[k] = String(row.cells[i] ?? '')
     })
-    const code = fields.code || '',
+    const code = (fields.code || '').normalize('NFC'),
       given = { name: (fields.name || '').trim().normalize('NFC') }
     if (!codes.test(code))
       errors.push('MSSV bắt buộc, tối đa 32 ký tự chữ/số, dấu chấm, gạch ngang hoặc gạch dưới.')
